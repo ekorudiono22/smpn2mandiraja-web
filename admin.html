@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Admin — SMP Negeri 2 Mandiraja</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pastelBg: '#FDFBF7',
+            pastelSky: '#DCEEFB',
+            pastelBlue: '#4A89B8',
+            pastelMint: '#DFF3EA',
+            pastelLavender: '#ECE8FB',
+            pastelInk: '#243447',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-pastelBg text-pastelInk min-h-screen">
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-pastelInk text-white text-sm font-semibold shadow-lg max-w-md"></div>
+
+  <!-- Modal Preview Berita -->
+  <div id="newsPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sky-100">
+      <img id="previewNewsImg" src="" alt="" class="hidden w-full h-56 object-cover" />
+      <div class="p-6 sm:p-8">
+        <div id="previewNewsMeta" class="text-xs font-bold text-pastelBlue uppercase mb-2"></div>
+        <h3 id="previewNewsTitle" class="text-2xl font-extrabold text-pastelInk mb-4"></h3>
+        <div id="previewNewsEmbeds" class="space-y-4 mb-6"></div>
+        <p id="previewNewsContent" class="text-slate-600 leading-relaxed whitespace-pre-line mb-6"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="previewEditBtn" class="px-4 py-2 rounded-xl bg-pastelSky text-pastelInk text-sm font-bold hover:bg-sky-200">
+            Edit Berita
+          </button>
+          <button type="button" onclick="closeNewsPreview()" class="px-4 py-2 rounded-xl bg-pastelBlue text-white text-sm font-bold hover:bg-sky-700">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-pastelSky/70 via-pastelBg to-pastelLavender/70">
+    <div class="bg-white rounded-3xl border border-sky-100 shadow-sm max-w-md w-full p-8">
+      <div class="text-center mb-6">
+        <img id="loginLogo"
+             src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=160&q=80"
+             alt="Logo Sekolah"
+             class="w-16 h-16 mx-auto mb-3 rounded-2xl object-cover border border-sky-200 bg-pastelSky/50 shadow-sm" />
+        <h1 class="text-2xl font-extrabold text-pastelInk">Login Admin & Penulis</h1>
+        <p id="loginSchoolName" class="text-sm text-slate-500 mt-1">SMP Negeri 2 Mandiraja</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="admin@smpn2mandiraja.sch.id"
+                 class="w-full px-4 py-2.5 rounded-xl border border-sky-200 focus:outline-none focus:border-pastelBlue" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Masukkan password"
+                 class="w-full px-4 py-2.5 rounded-xl border border-sky-200 focus:outline-none focus:border-pastelBlue" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm transition">
+          Masuk Dashboard
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-sky-100 flex items-center justify-between text-xs text-slate-500">
+        <span id="modeHint">Memeriksa konfigurasi Supabase Auth...</span>
+        <a href="index.html" class="font-bold text-pastelBlue hover:underline">Lihat Website →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Screen -->
+  <div id="dashboardScreen" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <aside class="w-full lg:w-64 bg-pastelSky/75 border-r border-sky-200/70 text-pastelInk p-5 flex flex-col justify-between shrink-0">
+      <div>
+        <div class="mb-7">
+          <div class="text-xs font-bold uppercase tracking-widest text-pastelBlue">CMS Sekolah</div>
+          <div class="font-extrabold text-pastelInk text-lg">SMPN 2 Mandiraja</div>
+          <div id="sessionBadge" class="mt-2 inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-white text-pastelBlue font-semibold border border-sky-200"></div>
+        </div>
+
+        <nav class="space-y-1 text-sm font-semibold">
+          <button data-tab="news" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-pastelBlue text-white text-left">
+            <i data-lucide="newspaper" class="w-4 h-4"></i> Kelola Berita
+          </button>
+          <button data-tab="menus" class="tab-btn admin-only w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
+            <i data-lucide="menu" class="w-4 h-4"></i> Menu, Dropdown & Halaman
+          </button>
+          <button data-tab="profile" class="tab-btn admin-only w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
+            <i data-lucide="image" class="w-4 h-4"></i> Profil, Kontak & Medsos
+          </button>
+          <button data-tab="accounts" class="tab-btn admin-only w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
+            <i data-lucide="users" class="w-4 h-4"></i> Akun & Password
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-6 mt-6 border-t border-sky-200/70 space-y-2">
+        <a href="index.html" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-pastelInk border border-sky-200 text-sm font-semibold">
+          <i data-lucide="external-link" class="w-4 h-4"></i> Lihat Website
+        </a>
+        <button id="logoutBtn" type="button" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-rose-700 hover:bg-rose-100/70 text-sm font-semibold">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-6 lg:p-10 max-w-6xl">
+      <!-- TAB 1: BERITA -->
+      <section id="tab-news" class="tab-panel space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold">Kelola Berita & Pengumuman</h2>
+          <p class="text-sm text-slate-500">Lihat, edit, tambah, atau hapus berita (mendukung YouTube, dokumen Google Drive, dan Canva).</p>
+        </div>
+
+        <form id="newsForm" class="bg-white rounded-2xl border border-sky-100 p-6 grid sm:grid-cols-2 gap-4 shadow-sm">
+          <input id="newsEditId" type="hidden" />
+          <input id="newsTitle" type="text" required placeholder="Judul berita..." class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="newsCategory" type="text" required placeholder="Kategori (Berita / Prestasi / Agenda)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="newsImage" type="text" placeholder="URL thumbnail / Supabase Storage / Google Drive" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="newsYoutube" type="text" placeholder="Link YouTube (opsional, cth: https://youtu.be/...)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="newsEmbed" type="text" placeholder="Link/Iframe Dokumen Drive atau Canva (opsional)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <textarea id="newsContent" rows="4" required placeholder="Isi berita..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
+          <div class="sm:col-span-2 flex flex-wrap gap-2">
+            <button id="newsSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
+              Publikasikan Berita
+            </button>
+            <button id="newsCancelEditBtn" type="button" onclick="resetNewsForm()" class="hidden px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+              Batal Edit
+            </button>
+          </div>
+        </form>
+
+        <div id="newsList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 2: MENU, DROPDOWN & HALAMAN -->
+      <section id="tab-menus" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold">Menu, Dropdown & Halaman Baru</h2>
+          <p class="text-sm text-slate-500">Atur urutan, pindahkan dropdown, edit menu, atau buat halaman baru.</p>
+        </div>
+
+        <form id="menuForm" class="bg-white rounded-2xl border border-sky-100 p-6 space-y-4 shadow-sm">
+          <div class="grid sm:grid-cols-3 gap-4">
+            <input id="menuLabel" type="text" required placeholder="Nama Menu (cth: Prestasi)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+            <select id="menuParentId" class="px-4 py-2.5 rounded-xl border border-sky-200">
+              <option value="">-- Jadikan Menu Utama --</option>
+            </select>
+            <input id="menuUrl" type="text" placeholder="Anchor / URL (opsional)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          </div>
+
+          <div class="p-4 rounded-xl bg-pastelSky/35 border border-sky-100 space-y-3">
+            <div class="text-xs font-bold uppercase text-pastelBlue">Halaman Terhubung (Opsional)</div>
+            <input id="newPageTitle" type="text" placeholder="Judul Halaman" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-white" />
+            <input id="newPageImage" type="text" placeholder="URL Gambar Banner Halaman" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-white" />
+            <textarea id="newPageContent" rows="4" placeholder="Isi lengkap halaman..." class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-white"></textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="menuSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
+              Simpan Menu & Halaman
+            </button>
+            <button id="menuCancelEditBtn" type="button" onclick="resetMenuForm()" class="hidden px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+              Batal Edit
+            </button>
+          </div>
+        </form>
+
+        <div id="menuList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 3: PROFIL, KONTAK, LOGO, BANNER & MEDSOS -->
+      <section id="tab-profile" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold">Profil, Kontak, Logo, Banner & Medsos</h2>
+          <p class="text-sm text-slate-500">Perubahan otomatis tersimpan & tersinkron ke tampilan website (<code>index.html</code>).</p>
+        </div>
+
+        <form id="profileForm" class="bg-white rounded-2xl border border-sky-100 p-6 grid sm:grid-cols-2 gap-4 shadow-sm">
+          <input id="profName" type="text" placeholder="Nama Sekolah" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="profTagline" type="text" placeholder="Subjudul / Kabupaten" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="profAddress" type="text" placeholder="Alamat Lengkap Sekolah" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="profPhone" type="text" placeholder="Nomor Telepon / WhatsApp" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="profEmail" type="email" placeholder="Email Resmi Sekolah" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="profPrincipal" type="text" placeholder="Kepala Sekolah" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200" />
+
+          <div class="sm:col-span-2 grid sm:grid-cols-2 gap-4 p-4 rounded-xl bg-pastelLavender/35 border border-violet-100">
+            <div class="sm:col-span-2 text-xs font-bold uppercase text-indigo-900">Media Sosial & Kanal Resmi Sekolah</div>
+            <input id="profYoutube" type="url" placeholder="URL YouTube (https://youtube.com/@...)" class="px-4 py-2.5 rounded-xl border border-violet-200 bg-white" />
+            <input id="profInstagram" type="url" placeholder="URL Instagram (https://instagram.com/...)" class="px-4 py-2.5 rounded-xl border border-violet-200 bg-white" />
+            <input id="profFacebook" type="url" placeholder="URL Facebook (https://facebook.com/...)" class="px-4 py-2.5 rounded-xl border border-violet-200 bg-white" />
+            <input id="profTiktok" type="url" placeholder="URL TikTok (https://tiktok.com/@...)" class="px-4 py-2.5 rounded-xl border border-violet-200 bg-white" />
+          </div>
+
+          <div class="sm:col-span-2 p-4 rounded-xl bg-pastelSky/30 border border-sky-100 space-y-2">
+            <label class="block text-xs font-bold uppercase text-pastelBlue">Logo Sekolah</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="profLogo" type="text" placeholder="Public URL Logo dari Supabase Storage" class="flex-1 px-4 py-2.5 rounded-xl border border-sky-200 bg-white" />
+              <input id="profLogoFile" type="file" accept="image/*" class="text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-pastelBlue file:text-white file:font-semibold" />
+            </div>
+            <img id="previewLogo" src="" alt="Preview Logo" class="hidden w-16 h-16 rounded-xl object-cover border border-sky-200 mt-2" />
+          </div>
+
+          <div class="sm:col-span-2 p-4 rounded-xl bg-pastelMint/35 border border-emerald-100 space-y-2">
+            <label class="block text-xs font-bold uppercase text-emerald-800">Banner Hero</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="profBanner" type="text" placeholder="Public URL Banner dari Supabase Storage" class="flex-1 px-4 py-2.5 rounded-xl border border-emerald-200 bg-white" />
+              <input id="profBannerFile" type="file" accept="image/*" class="text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-700 file:text-white file:font-semibold" />
+            </div>
+            <img id="previewBanner" src="" alt="Preview Banner" class="hidden w-full max-w-sm h-28 rounded-xl object-cover border border-emerald-200 mt-2" />
+          </div>
+
+          <textarea id="profVisi" rows="3" placeholder="Visi Sekolah" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
+          <div class="sm:col-span-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
+              Simpan Pengaturan
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 4: AKUN & PASSWORD -->
+      <section id="tab-accounts" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold">Kelola Akun & Password</h2>
+          <p class="text-sm text-slate-500">Ubah password akun aktif dan tambahkan akun Penulis Berita.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <form id="changePassForm" class="bg-white rounded-2xl border border-sky-100 p-6 space-y-4 shadow-sm">
+            <h3 class="font-bold text-lg">Ubah Password Akun Aktif</h3>
+            <input id="newPassInput" type="password" required minlength="6" placeholder="Password baru (min. 6 karakter)" class="w-full px-4 py-2.5 rounded-xl border border-sky-200" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-pastelInk text-white font-bold text-sm">
+              Perbarui Password
+            </button>
+          </form>
+
+          <form id="addWriterForm" class="bg-white rounded-2xl border border-sky-100 p-6 space-y-4 shadow-sm">
+            <h3 class="font-bold text-lg">Tambah Akun Penulis Berita</h3>
+            <input id="writerName" type="text" required placeholder="Nama Penulis" class="w-full px-4 py-2.5 rounded-xl border border-sky-200" />
+            <input id="writerEmail" type="email" required placeholder="Email Penulis" class="w-full px-4 py-2.5 rounded-xl border border-sky-200" />
+            <input id="writerPass" type="password" required minlength="6" placeholder="Password Penulis (min. 6 karakter)" class="w-full px-4 py-2.5 rounded-xl border border-sky-200" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue text-white font-bold text-sm">
+              Tambah Penulis
+            </button>
+          </form>
+        </div>
+
+        <div id="accountsList" class="bg-white rounded-2xl border border-sky-100 p-6 space-y-2 shadow-sm"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://pzswmgdpyrebtqvatsvs.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_X3U-Zgs7GX-S0OQOF94xyw_16nKqA9r';
+    const STORAGE_BUCKET = 'school-assets';
+    const FALLBACK_LOGO = 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=160&q=80';
+
+    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
+
+    const DEFAULT_NEWS = [
+      {
+        id: 1,
+        title: 'Peringatan Hari Guru & Apresiasi Pendidik Mandiraja',
+        category: 'Kegiatan',
+        date: '25 Nov 2026',
+        image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80',
+        youtube_url: '',
+        embed_url: '',
+        content: 'Keluarga besar SMP Negeri 2 Mandiraja menggelar upacara dan pentas seni.'
+      }
+    ];
+
+    let currentSession = null;
+    let editingMenuTarget = null;
+    let previewingNewsId = null;
+    let isBootingAuth = false;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function initIcons() {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function slugify(text) {
+      return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    function resolveImageUrl(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      const m1 = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w1600`;
+      const m2 = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w1600`;
+      return trimmed;
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const match = url.trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : '';
+    }
+
+    function toEmbedUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = rawUrl.trim();
+      const iframeMatch = trimmed.match(/src=["']([^"']+)["']/i);
+      const url = iframeMatch ? iframeMatch[1] : trimmed;
+      if (url.includes('canva.com/design/')) {
+        const clean = url.split('?')[0].replace(/\/(edit|view)(\/.*)?$/, '');
+        return `${clean}/view?embed`;
+      }
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      const docsMatch = url.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/);
+      if (docsMatch) return `https://docs.google.com/${docsMatch[1]}/d/${docsMatch[2]}/preview`;
+      return url;
+    }
+
+    function buildNewsEmbedsHtml(item) {
+      const parts = [];
+      const ytId = extractYouTubeId(item.youtube_url || item.youtubeUrl || '');
+      if (ytId) {
+        parts.push(`<div class="rounded-2xl overflow-hidden border border-sky-100 bg-slate-950 aspect-video"><iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(ytId)}" class="w-full h-full" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
+      }
+      const embedUrl = toEmbedUrl(item.embed_url || item.embedUrl || '');
+      if (embedUrl) {
+        const isCanva = embedUrl.includes('canva.com');
+        parts.push(`<div class="rounded-2xl overflow-hidden border border-sky-100 bg-slate-50 ${isCanva ? 'aspect-video' : 'h-80'}"><iframe src="${escapeHtml(embedUrl)}" class="w-full h-full" allowfullscreen loading="lazy"></iframe></div>`);
+      }
+      return parts.join('');
+    }
+
+    async function uploadAssetToBucket(file, folder) {
+      if (!supabaseClient) { showToast('Supabase Auth belum dikonfigurasi.'); return ''; }
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true });
+      if (error) { showToast(`Upload gagal: ${error.message}`); return ''; }
+      const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+      return data?.publicUrl || '';
+    }
+
+    function updatePreview(inputId, imgId) {
+      const url = resolveImageUrl(document.getElementById(inputId).value);
+      const img = document.getElementById(imgId);
+      if (url) { img.src = url; img.classList.remove('hidden'); }
+      else { img.classList.add('hidden'); }
+    }
+
+    function getNews() { return JSON.parse(localStorage.getItem('smpn2_news') || 'null') || DEFAULT_NEWS; }
+    function getMenus() { return JSON.parse(localStorage.getItem('smpn2_menus') || '[]'); }
+    function getPages() { return JSON.parse(localStorage.getItem('smpn2_pages') || '{}'); }
+    function getProfile() { return JSON.parse(localStorage.getItem('smpn2_profile') || '{}'); }
+
+    function applyLoginBranding(profile) {
+      const logoEl = document.getElementById('loginLogo');
+      const nameEl = document.getElementById('loginSchoolName');
+      const resolvedLogo = resolveImageUrl(profile?.logoUrl) || FALLBACK_LOGO;
+      logoEl.onerror = () => { logoEl.src = FALLBACK_LOGO; };
+      logoEl.src = resolvedLogo;
+      if (profile?.name) nameEl.textContent = profile.name;
+    }
+
+    async function hydrateLoginBrandingFromSupabase() {
+      applyLoginBranding(getProfile());
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.from('site_settings').select('data').eq('id', 'main').maybeSingle();
+        if (data?.data) {
+          const merged = { ...getProfile(), ...data.data };
+          localStorage.setItem('smpn2_profile', JSON.stringify(merged));
+          applyLoginBranding(merged);
+        }
+      } catch (_) {}
+    }
+
+    async function syncMenusAndPagesToSupabase(menus, pages) {
+      if (!supabaseClient) return;
+      const { error: menuErr } = await supabaseClient.from('site_menus').upsert({ id: 'main', data: menus });
+      if (menuErr) { showToast(`Gagal sinkron menu: ${menuErr.message}`); return; }
+      const entries = Object.entries(pages || {}).map(([slug, data]) => ({ slug, data }));
+      if (entries.length) {
+        const { error: pageErr } = await supabaseClient.from('site_pages').upsert(entries);
+        if (pageErr) showToast(`Gagal sinkron halaman: ${pageErr.message}`);
+      }
+    }
+
+    async function loadSessionProfile(authUser) {
+      if (!supabaseClient) return null;
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('id, email, name, role')
+        .eq('id', authUser.id)
+        .maybeSingle();
+      if (error) { showToast(`Gagal memuat profil: ${error.message}`); return null; }
+      if (!data) { showToast('Profil user belum ada di tabel profiles.'); return null; }
+      return { ...data, role: String(data.role || '').trim().toLowerCase() };
+    }
+
+    function applyRoleAccess() {
+      const isAdmin = currentSession && currentSession.role === 'admin';
+      document.getElementById('sessionBadge').textContent = `${currentSession.name || currentSession.email} (${currentSession.role})`;
+      document.querySelectorAll('.admin-only').forEach((el) => el.classList.toggle('hidden', !isAdmin));
+      switchTab('news');
+    }
+
+    function switchTab(tabName) {
+      if (tabName !== 'news' && currentSession?.role !== 'admin') return;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle('bg-pastelBlue', active);
+        b.classList.toggle('text-white', active);
+      });
+      initIcons();
+    }
+
+    function renderNewsAdmin() {
+      const items = getNews();
+      document.getElementById('newsList').innerHTML = items.map((n) => `
+        <div class="bg-white rounded-xl border border-sky-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold text-pastelBlue">${escapeHtml(n.category || 'Berita')} · ${escapeHtml(n.date || '')}</div>
+            <div class="font-bold text-pastelInk">${escapeHtml(n.title)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openNewsPreview(${escapeHtml(n.id)})" class="px-3 py-1.5 rounded-lg bg-pastelSky/70 text-pastelInk text-xs font-bold hover:bg-sky-200">Lihat</button>
+            <button type="button" onclick="startEditNews(${escapeHtml(n.id)})" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100">Edit</button>
+            <button type="button" onclick="deleteNews(${escapeHtml(n.id)})" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Hapus</button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-sm text-slate-500">Belum ada berita.</p>';
+    }
+
+    function openNewsPreview(id) {
+      const item = getNews().find((n) => String(n.id) === String(id));
+      if (!item) return;
+      previewingNewsId = item.id;
+      const img = document.getElementById('previewNewsImg');
+      const url = resolveImageUrl(item.image);
+      if (url) { img.src = url; img.classList.remove('hidden'); }
+      else { img.classList.add('hidden'); }
+      document.getElementById('previewNewsMeta').textContent = `${item.category || 'Berita'} · ${item.date || ''}`;
+      document.getElementById('previewNewsTitle').textContent = item.title;
+      document.getElementById('previewNewsEmbeds').innerHTML = buildNewsEmbedsHtml(item);
+      document.getElementById('previewNewsContent').textContent = item.content;
+      document.getElementById('newsPreviewModal').classList.remove('hidden');
+    }
+
+    function closeNewsPreview() {
+      document.getElementById('previewNewsEmbeds').innerHTML = '';
+      document.getElementById('newsPreviewModal').classList.add('hidden');
+      previewingNewsId = null;
+    }
+
+    document.getElementById('previewEditBtn').addEventListener('click', () => {
+      const id = previewingNewsId;
+      closeNewsPreview();
+      if (id !== null) startEditNews(id);
+    });
+
+    function startEditNews(id) {
+      const item = getNews().find((n) => String(n.id) === String(id));
+      if (!item) return;
+      document.getElementById('newsEditId').value = item.id;
+      document.getElementById('newsTitle').value = item.title || '';
+      document.getElementById('newsCategory').value = item.category || '';
+      document.getElementById('newsImage').value = item.image || '';
+      document.getElementById('newsYoutube').value = item.youtube_url || item.youtubeUrl || '';
+      document.getElementById('newsEmbed').value = item.embed_url || item.embedUrl || '';
+      document.getElementById('newsContent').value = item.content || '';
+      document.getElementById('newsSubmitBtn').textContent = 'Simpan Perubahan Berita';
+      document.getElementById('newsCancelEditBtn').classList.remove('hidden');
+      document.getElementById('newsForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetNewsForm() {
+      document.getElementById('newsEditId').value = '';
+      document.getElementById('newsForm').reset();
+      document.getElementById('newsSubmitBtn').textContent = 'Publikasikan Berita';
+      document.getElementById('newsCancelEditBtn').classList.add('hidden');
+    }
+
+    async function deleteNews(id) {
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('news').delete().eq('id', id);
+        if (error) return showToast(`Gagal hapus berita: ${error.message}`);
+      }
+      const updated = getNews().filter((n) => String(n.id) !== String(id));
+      localStorage.setItem('smpn2_news', JSON.stringify(updated));
+      renderNewsAdmin();
+      showToast('Berita dihapus');
+    }
+
+    function renderMenuParentOptions(excludeMainIndex = null) {
+      const menus = getMenus();
+      const select = document.getElementById('menuParentId');
+      const currentVal = select.value;
+      const options = menus
+        .map((m, idx) => ({ m, idx }))
+        .filter(({ idx }) => idx !== excludeMainIndex)
+        .map(({ m }) => `<option value="${escapeHtml(m.id)}">Sub-menu dari: ${escapeHtml(m.label)}</option>`);
+      select.innerHTML = '<option value="">-- Jadikan Menu Utama --</option>' + options.join('');
+      if (currentVal) select.value = currentVal;
+    }
+
+    function renderMenusAdmin() {
+      const menus = getMenus();
+      renderMenuParentOptions(editingMenuTarget?.childIndex === null ? editingMenuTarget.mainIndex : null);
+      document.getElementById('menuList').innerHTML = menus.map((m, mIdx) => `
+        <div class="bg-white rounded-xl border border-sky-100 p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-pastelInk">${escapeHtml(m.label)}</span>
+              <span class="text-xs text-slate-500 ml-2">${m.pageSlug ? `Halaman: #halaman/${escapeHtml(m.pageSlug)}` : escapeHtml(m.url || '')}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="moveMenu(${mIdx}, -1)" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold hover:bg-slate-200">↑</button>
+              <button type="button" onclick="moveMenu(${mIdx}, 1)" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold hover:bg-slate-200">↓</button>
+              <button type="button" onclick="startEditMenu(${mIdx}, null)" class="px-2.5 py-1 rounded bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100">Edit</button>
+              <button type="button" onclick="deleteMainMenu(${mIdx})" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Hapus</button>
+            </div>
+          </div>
+          ${(Array.isArray(m.children) && m.children.length) ? `
+            <div class="mt-2 pl-4 border-l-2 border-sky-200 space-y-1.5">
+              ${m.children.map((c, cIdx) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-pastelBg/80 px-3 py-1.5 rounded-lg">
+                  <span>• <strong>${escapeHtml(c.label)}</strong> (${c.pageSlug ? `#halaman/${escapeHtml(c.pageSlug)}` : escapeHtml(c.url || '')})</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="moveMenu(${mIdx}, -1, ${cIdx})" class="px-1.5 py-0.5 rounded bg-white border border-sky-100 font-bold">↑</button>
+                    <button type="button" onclick="moveMenu(${mIdx}, 1, ${cIdx})" class="px-1.5 py-0.5 rounded bg-white border border-sky-100 font-bold">↓</button>
+                    <button type="button" onclick="startEditMenu(${mIdx}, ${cIdx})" class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">Edit</button>
+                    <button type="button" onclick="deleteChildMenu(${mIdx}, ${cIdx})" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">Hapus</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('') || '<p class="text-sm text-slate-500">Belum ada menu tersimpan.</p>';
+    }
+
+    function moveMenu(mainIndex, delta, childIndex = null) {
+      const menus = getMenus();
+      const arr = childIndex === null ? menus : menus[mainIndex]?.children;
+      if (!Array.isArray(arr)) return;
+      const idx = childIndex === null ? mainIndex : childIndex;
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= arr.length) return;
+      [arr[idx], arr[nextIdx]] = [arr[nextIdx], arr[idx]];
+      localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+      syncMenusAndPagesToSupabase(menus, getPages());
+      renderMenusAdmin();
+      showToast('Urutan menu diperbarui');
+    }
+
+    function startEditMenu(mainIndex, childIndex = null) {
+      const menus = getMenus();
+      const main = menus[mainIndex];
+      if (!main) return;
+      const target = childIndex === null ? main : main.children?.[childIndex];
+      if (!target) return;
+      editingMenuTarget = { mainIndex, childIndex };
+      renderMenuParentOptions(childIndex === null ? mainIndex : null);
+      document.getElementById('menuLabel').value = target.label || '';
+      document.getElementById('menuParentId').value = childIndex === null ? '' : main.id;
+      document.getElementById('menuUrl').value = target.pageSlug ? '' : (target.url || '');
+      const page = target.pageSlug ? getPages()[target.pageSlug] : null;
+      document.getElementById('newPageTitle').value = page?.title || '';
+      document.getElementById('newPageImage').value = page?.image || '';
+      document.getElementById('newPageContent').value = page?.content || '';
+      document.getElementById('menuSubmitBtn').textContent = 'Update Menu & Halaman';
+      document.getElementById('menuCancelEditBtn').classList.remove('hidden');
+      document.getElementById('menuForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetMenuForm() {
+      editingMenuTarget = null;
+      document.getElementById('menuForm').reset();
+      document.getElementById('menuSubmitBtn').textContent = 'Simpan Menu & Halaman';
+      document.getElementById('menuCancelEditBtn').classList.add('hidden');
+      renderMenuParentOptions(null);
+    }
+
+    function deleteMainMenu(mainIndex) {
+      const menus = getMenus();
+      menus.splice(mainIndex, 1);
+      localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+      syncMenusAndPagesToSupabase(menus, getPages());
+      renderMenusAdmin();
+      showToast('Menu dihapus');
+    }
+
+    function deleteChildMenu(mainIndex, childIndex) {
+      const menus = getMenus();
+      if (!menus[mainIndex]?.children) return;
+      menus[mainIndex].children.splice(childIndex, 1);
+      localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+      syncMenusAndPagesToSupabase(menus, getPages());
+      renderMenusAdmin();
+      showToast('Sub-menu dihapus');
+    }
+
+    function loadProfileForm() {
+      const p = getProfile();
+      document.getElementById('profName').value = p.name || 'SMP Negeri 2 Mandiraja';
+      document.getElementById('profTagline').value = p.tagline || 'Banjarnegara';
+      document.getElementById('profAddress').value = p.address || 'Jl. Raya Mandiraja, Banjarnegara, Jawa Tengah';
+      document.getElementById('profPhone').value = p.phone || '(0286) 331-234';
+      document.getElementById('profEmail').value = p.email || 'info@smpn2mandiraja.sch.id';
+      document.getElementById('profPrincipal').value = p.principal || 'Kepala SMP Negeri 2 Mandiraja';
+      document.getElementById('profYoutube').value = p.youtubeUrl || '';
+      document.getElementById('profInstagram').value = p.instagramUrl || '';
+      document.getElementById('profFacebook').value = p.facebookUrl || '';
+      document.getElementById('profTiktok').value = p.tiktokUrl || '';
+      document.getElementById('profLogo').value = p.logoUrl || '';
+      document.getElementById('profBanner').value = p.bannerUrl || '';
+      document.getElementById('profVisi').value = p.visi || '';
+      updatePreview('profLogo', 'previewLogo');
+      updatePreview('profBanner', 'previewBanner');
+    }
+
+    async function invokeManageWriters(body) {
+      if (!supabaseClient) throw new Error('Supabase Auth belum dikonfigurasi.');
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (sessionError || !token) {
+        throw new Error('Sesi login tidak ditemukan. Silakan Keluar lalu login ulang.');
+      }
+
+      const { data, error } = await supabaseClient.functions.invoke('manage-writers', {
+        body,
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (error) {
+        let detail = error.message;
+        if (error.context && typeof error.context.json === 'function') {
+          try {
+            const errJson = await error.context.json();
+            detail = errJson?.error || detail;
+          } catch (_) {}
+        }
+        throw new Error(detail);
+      }
+      if (data?.error) throw new Error(data.error);
+      return data;
+    }
+
+    async function renderAccountsSupabase() {
+      const container = document.getElementById('accountsList');
+      if (!supabaseClient) {
+        container.innerHTML = '<p class="text-sm text-slate-500">Supabase Auth belum aktif.</p>';
+        return;
+      }
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('id, name, email, role')
+        .order('created_at', { ascending: true });
+      if (error) {
+        container.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(error.message)}</p>`;
+        return;
+      }
+      container.innerHTML = (data || []).map((u) => `
+        <div class="flex items-center justify-between py-2 border-b border-sky-50 last:border-0 text-sm">
+          <div>
+            <span class="font-bold">${escapeHtml(u.name || u.email)}</span> ·
+            <span class="text-slate-500">${escapeHtml(u.email)}</span>
+            <span class="ml-2 text-xs px-2 py-0.5 rounded bg-pastelSky">${escapeHtml(u.role)}</span>
+          </div>
+          ${String(u.role || '').toLowerCase() !== 'admin'
+            ? `<button type="button" onclick="deleteSupabaseUser('${escapeHtml(u.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>`
+            : ''}
+        </div>
+      `).join('');
+    }
+
+    async function deleteSupabaseUser(userId) {
+      try {
+        await invokeManageWriters({ action: 'delete', userId });
+        showToast('Akun penulis dihapus di Supabase');
+        await renderAccountsSupabase();
+      } catch (err) {
+        showToast(err.message || 'Gagal menghapus penulis');
+      }
+    }
+
+    async function openDashboard() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('dashboardScreen').classList.remove('hidden');
+      applyRoleAccess();
+      renderNewsAdmin();
+      renderMenusAdmin();
+      loadProfileForm();
+      await renderAccountsSupabase();
+      initIcons();
+    }
+
+    async function syncAuthState(session) {
+      if (!session?.user) {
+        currentSession = null;
+        document.getElementById('dashboardScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        await hydrateLoginBrandingFromSupabase();
+        return;
+      }
+
+      const profile = await loadSessionProfile(session.user);
+      if (!profile) {
+        currentSession = null;
+        if (supabaseClient) await supabaseClient.auth.signOut();
+        document.getElementById('dashboardScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        return;
+      }
+      currentSession = profile;
+      await openDashboard();
+    }
+
+    document.getElementById('profLogoFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = await uploadAssetToBucket(file, 'logos');
+      if (url) { document.getElementById('profLogo').value = url; updatePreview('profLogo', 'previewLogo'); showToast('Logo terupload'); }
+    });
+
+    document.getElementById('profBannerFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = await uploadAssetToBucket(file, 'banners');
+      if (url) { document.getElementById('profBanner').value = url; updatePreview('profBanner', 'previewBanner'); showToast('Banner terupload'); }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) return showToast('Supabase Auth belum dikonfigurasi.');
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return showToast(error.message);
+      await syncAuthState(data.session);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      currentSession = null;
+      document.getElementById('dashboardScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.getElementById('newsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('newsEditId').value;
+      const title = document.getElementById('newsTitle').value.trim();
+      const category = document.getElementById('newsCategory').value.trim();
+      const image = resolveImageUrl(document.getElementById('newsImage').value.trim());
+      const youtube_url = document.getElementById('newsYoutube').value.trim();
+      const embed_url = document.getElementById('newsEmbed').value.trim();
+      const content = document.getElementById('newsContent').value.trim();
+
+      const currentList = getNews();
+      if (editId) {
+        if (supabaseClient) {
+          const { error } = await supabaseClient
+            .from('news')
+            .update({ title, category, image, youtube_url, embed_url, content })
+            .eq('id', editId);
+          if (error) return showToast(`Gagal update berita: ${error.message}`);
+        }
+        const updatedList = currentList.map((n) => String(n.id) === String(editId)
+          ? { ...n, title, category, image, youtube_url, embed_url, content }
+          : n);
+        localStorage.setItem('smpn2_news', JSON.stringify(updatedList));
+        resetNewsForm();
+        renderNewsAdmin();
+        showToast('Perubahan berita disimpan');
+        return;
+      }
+
+      const item = {
+        id: Date.now(),
+        title,
+        category,
+        image,
+        youtube_url,
+        embed_url,
+        content,
+        date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+      };
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('news').insert([item]);
+        if (error) return showToast(`Gagal publikasi berita: ${error.message}`);
+      }
+      localStorage.setItem('smpn2_news', JSON.stringify([item, ...currentList]));
+      resetNewsForm();
+      renderNewsAdmin();
+      showToast('Berita dipublikasikan');
+    });
+
+    document.getElementById('menuForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const label = document.getElementById('menuLabel').value.trim();
+      const parentId = document.getElementById('menuParentId').value;
+      const customUrl = document.getElementById('menuUrl').value.trim();
+      const pageTitle = document.getElementById('newPageTitle').value.trim();
+      const pageImage = resolveImageUrl(document.getElementById('newPageImage').value.trim());
+      const pageContent = document.getElementById('newPageContent').value.trim();
+
+      const menus = getMenus();
+      const pages = getPages();
+
+      let existingItem = null;
+      let existingChildren = [];
+      if (editingMenuTarget) {
+        const { mainIndex, childIndex } = editingMenuTarget;
+        const main = menus[mainIndex];
+        if (childIndex === null && main) {
+          existingItem = main;
+          existingChildren = Array.isArray(main.children) ? main.children : [];
+          menus.splice(mainIndex, 1);
+        } else if (main?.children?.[childIndex]) {
+          existingItem = main.children[childIndex];
+          main.children.splice(childIndex, 1);
+        }
+      }
+
+      let pageSlug = '';
+      let url = customUrl || '#beranda';
+      if (pageTitle || pageContent) {
+        pageSlug = existingItem?.pageSlug || slugify(pageTitle || label);
+        url = `#halaman/${pageSlug}`;
+        pages[pageSlug] = { title: pageTitle || label, image: pageImage, content: pageContent };
+        localStorage.setItem('smpn2_pages', JSON.stringify(pages));
+      }
+
+      const id = existingItem?.id || `m-${Date.now()}`;
+      if (parentId) {
+        const parent = menus.find((m) => m.id === parentId);
+        if (parent) { parent.children = parent.children || []; parent.children.push({ id, label, url, pageSlug }); }
+      } else {
+        menus.push({ id, label, url, pageSlug, children: existingChildren });
+      }
+
+      localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+      await syncMenusAndPagesToSupabase(menus, pages);
+      resetMenuForm();
+      renderMenusAdmin();
+      showToast('Struktur menu & halaman disimpan');
+    });
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const profile = {
+        name: document.getElementById('profName').value.trim(),
+        tagline: document.getElementById('profTagline').value.trim(),
+        address: document.getElementById('profAddress').value.trim(),
+        phone: document.getElementById('profPhone').value.trim(),
+        email: document.getElementById('profEmail').value.trim(),
+        principal: document.getElementById('profPrincipal').value.trim(),
+        youtubeUrl: document.getElementById('profYoutube').value.trim(),
+        instagramUrl: document.getElementById('profInstagram').value.trim(),
+        facebookUrl: document.getElementById('profFacebook').value.trim(),
+        tiktokUrl: document.getElementById('profTiktok').value.trim(),
+        logoUrl: resolveImageUrl(document.getElementById('profLogo').value.trim()),
+        bannerUrl: resolveImageUrl(document.getElementById('profBanner').value.trim()),
+        visi: document.getElementById('profVisi').value.trim()
+      };
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('site_settings').upsert({ id: 'main', data: profile });
+        if (error) return showToast(`Gagal menyimpan profil: ${error.message}`);
+      }
+      localStorage.setItem('smpn2_profile', JSON.stringify(profile));
+      applyLoginBranding(profile);
+      updatePreview('profLogo', 'previewLogo');
+      updatePreview('profBanner', 'previewBanner');
+      showToast('Profil, kontak & medsos disimpan');
+    });
+
+    document.getElementById('changePassForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) return showToast('Supabase Auth belum dikonfigurasi.');
+      const newPassword = document.getElementById('newPassInput').value;
+      const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+      if (error) return showToast(error.message);
+      e.target.reset();
+      showToast('Password berhasil diperbarui');
+    });
+
+    document.getElementById('addWriterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('writerName').value.trim();
+      const email = document.getElementById('writerEmail').value.trim();
+      const password = document.getElementById('writerPass').value;
+      try {
+        await invokeManageWriters({ action: 'create', name, email, password });
+        e.target.reset();
+        await renderAccountsSupabase();
+        showToast('Akun penulis dibuat di Supabase Auth');
+      } catch (err) {
+        showToast(err.message || 'Gagal menambah penulis');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initIcons();
+      if (!supabaseClient) {
+        document.getElementById('modeHint').textContent = 'Supabase Auth wajib dikonfigurasi';
+        return;
+      }
+      document.getElementById('modeHint').textContent = 'Mode Supabase Auth aktif';
+      isBootingAuth = true;
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        await syncAuthState(session);
+      } finally {
+        isBootingAuth = false;
+      }
+
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (isBootingAuth) return;
+        if (event === 'SIGNED_OUT' || !session) {
+          currentSession = null;
+          document.getElementById('dashboardScreen').classList.add('hidden');
+          document.getElementById('loginScreen').classList.remove('hidden');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

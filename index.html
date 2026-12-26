@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMP Negeri 2 Mandiraja — Belajar, Berkarya, Berprestasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            pastelBg: '#FDFBF7',
+            pastelSky: '#DCEEFB',
+            pastelBlue: '#4A89B8',
+            pastelMint: '#DFF3EA',
+            pastelLavender: '#ECE8FB',
+            pastelPeach: '#FDE8DC',
+            pastelInk: '#243447',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .dropdown-panel {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+    }
+    .group:hover .dropdown-panel,
+    .group:focus-within .dropdown-panel {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-pastelBg text-pastelInk antialiased selection:bg-pastelSky selection:text-pastelInk">
+
+  <!-- Top Info Bar -->
+  <div class="bg-pastelSky/80 text-pastelInk border-b border-sky-200/70 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-5 truncate">
+        <span id="topPhone" class="inline-flex items-center gap-1.5 font-medium">
+          <i data-lucide="phone" class="w-3.5 h-3.5 text-pastelBlue"></i>
+          <span id="topPhoneText">(0286) 331-234</span>
+        </span>
+        <span id="topEmail" class="hidden sm:inline-flex items-center gap-1.5 font-medium">
+          <i data-lucide="mail" class="w-3.5 h-3.5 text-pastelBlue"></i>
+          <span id="topEmailText">info@smpn2mandiraja.sch.id</span>
+        </span>
+      </div>
+      <div id="topAddress" class="text-slate-600 hidden md:block truncate max-w-md">
+        Jl. Raya Mandiraja, Kecamatan Mandiraja, Kabupaten Banjarnegara, Jawa Tengah.
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-sky-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <a href="#beranda" onclick="showHome(event)" class="flex items-center gap-3 shrink-0">
+        <img id="schoolLogo"
+             src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=160&q=80"
+             alt="Logo SMP Negeri 2 Mandiraja"
+             class="w-11 h-11 rounded-2xl object-cover border border-sky-200 bg-pastelSky/50" />
+        <div class="leading-tight">
+          <div id="schoolName" class="font-extrabold text-pastelInk text-base sm:text-lg tracking-tight">
+            SMP Negeri 2 Mandiraja
+          </div>
+          <div id="schoolTagline" class="text-[11px] uppercase tracking-widest text-pastelBlue font-bold">
+            Banjarnegara
+          </div>
+        </div>
+      </a>
+
+      <nav id="desktopNav" class="hidden lg:flex items-center gap-1 text-sm font-semibold text-slate-700"></nav>
+
+      <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-xl border border-sky-200 bg-pastelSky/30 text-pastelInk">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="mobileNav" class="hidden lg:hidden border-t border-sky-100 bg-white px-4 py-4 space-y-2"></div>
+  </header>
+
+  <!-- Dynamic Page View -->
+  <section id="dynamicPageView" class="hidden min-h-[70vh] py-14 bg-pastelBg">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <button type="button" onclick="showHome(event)" class="inline-flex items-center gap-2 text-sm font-semibold text-pastelBlue hover:underline mb-6">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Beranda
+      </button>
+      <article class="bg-white rounded-3xl border border-sky-100 shadow-sm overflow-hidden">
+        <img id="dynPageImage" src="" alt="" class="hidden w-full h-64 sm:h-80 object-cover" />
+        <div class="p-6 sm:p-10">
+          <div id="dynPageBreadcrumb" class="text-xs uppercase tracking-widest text-pastelBlue font-bold mb-2"></div>
+          <h1 id="dynPageTitle" class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk mb-6"></h1>
+          <div id="dynPageBody" class="prose prose-slate max-w-none text-slate-700 leading-relaxed whitespace-pre-line"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Main Landing Page -->
+  <main id="homeView">
+    <!-- Hero Pastel Cerah -->
+    <section id="beranda" class="relative overflow-hidden bg-gradient-to-br from-pastelSky via-pastelBg to-pastelLavender border-b border-sky-100">
+      <img id="heroBannerImg"
+           src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=80"
+           alt="Gedung SMP Negeri 2 Mandiraja"
+           class="absolute inset-0 w-full h-full object-cover opacity-40" />
+      <div class="absolute inset-0 bg-gradient-to-t from-pastelBg via-white/75 to-pastelSky/60"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+        <div class="grid lg:grid-cols-12 gap-10 items-end">
+          <div class="lg:col-span-8 space-y-6">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-sky-200 text-xs font-bold tracking-wider uppercase text-pastelBlue">
+              Sekolah Menengah Pertama Negeri 2 Mandiraja
+            </span>
+            <h1 class="font-serif text-4xl sm:text-6xl font-bold text-pastelInk leading-[1.08] tracking-tight">
+              Belajar, Berkarya, <span class="italic text-pastelBlue">Berprestasi.</span>
+            </h1>
+            <p id="heroVisiText" class="text-slate-700 text-base sm:text-lg max-w-2xl leading-relaxed">
+              Mewujudkan peserta didik yang berkarakter, berakhlak mulia, cerdas, dan berwawasan lingkungan di Mandiraja.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="#visi" class="px-6 py-3 rounded-full bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm transition shadow-sm">
+                Kenali Sekolah Kami
+              </a>
+              <button type="button" onclick="openPageBySlug('ppdb')" class="px-6 py-3 rounded-full bg-white/90 hover:bg-white border border-sky-200 text-pastelInk font-semibold text-sm transition">
+                Informasi SPMB / PPDB
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+            <div class="bg-white/90 backdrop-blur border border-sky-200/80 rounded-2xl p-4 shadow-sm">
+              <div class="text-2xl font-extrabold text-pastelInk">800+</div>
+              <div class="text-xs text-slate-600 mt-0.5">Siswa Aktif</div>
+            </div>
+            <div class="bg-pastelMint/90 backdrop-blur border border-emerald-200/80 rounded-2xl p-4 shadow-sm">
+              <div class="text-2xl font-extrabold text-emerald-900">10+</div>
+              <div class="text-xs text-emerald-800 mt-0.5">Prestasi / Tahun</div>
+            </div>
+            <div class="bg-pastelLavender/90 backdrop-blur border border-violet-200/80 rounded-2xl p-4 shadow-sm">
+              <div class="text-2xl font-extrabold text-indigo-950">18+</div>
+              <div class="text-xs text-indigo-900 mt-0.5">Ekstrakurikuler</div>
+            </div>
+            <div class="bg-pastelPeach/90 backdrop-blur border border-orange-200/80 rounded-2xl p-4 shadow-sm">
+              <div class="text-2xl font-extrabold text-amber-900">A</div>
+              <div class="text-xs text-amber-800 mt-0.5">Akreditasi Sekolah</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 Visi Kami -->
+    <section id="visi" class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-5">
+            <div class="text-xs font-extrabold tracking-widest text-pastelBlue uppercase mb-2">01 · Visi Kami</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk mb-5">
+              Lingkungan Belajar yang Menginspirasi
+            </h2>
+            <p class="text-slate-600 leading-relaxed mb-6">
+              Kami berkomitmen Mencetak generasi bertaqwa, kritis, kreatif, sehat, mandiri, dan peduli yang mampu berkolaborasi, berkomunikasi, serta berprestasi untuk kemajuan bangsa dan lingkungan.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+            <div class="p-6 rounded-2xl bg-pastelSky/30 border border-sky-100">
+              <div class="w-10 h-10 rounded-xl bg-white text-pastelBlue flex items-center justify-center mb-4 shadow-sm">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-pastelInk mb-1.5">Potensi Tanpa Batas</h3>
+              <p class="text-sm text-slate-600">Ruang eksplorasi akademik, seni, olahraga, dan literasi digital.</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-pastelMint/45 border border-emerald-100">
+              <div class="w-10 h-10 rounded-xl bg-white text-emerald-700 flex items-center justify-center mb-4 shadow-sm">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-pastelInk mb-1.5">Karakter & Integritas</h3>
+              <p class="text-sm text-slate-600">Pembiasaan disiplin, sopan santun, dan nilai religius harian.</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-pastelPeach/50 border border-orange-100">
+              <div class="w-10 h-10 rounded-xl bg-white text-amber-700 flex items-center justify-center mb-4 shadow-sm">
+                <i data-lucide="leaf" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-pastelInk mb-1.5">Sekolah Ramah & Asri</h3>
+              <p class="text-sm text-slate-600">Budaya menjaga kebersihan dan kelestarian lingkungan sekolah.</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-pastelLavender/50 border border-violet-100">
+              <div class="w-10 h-10 rounded-xl bg-white text-indigo-700 flex items-center justify-center mb-4 shadow-sm">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-pastelInk mb-1.5">Siap Berkolaborasi</h3>
+              <p class="text-sm text-slate-600">Pembelajaran berbasis proyek yang melatih komunikasi & kreativitas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Dalam Angka -->
+    <section class="py-16 bg-pastelSky/55 border-y border-sky-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="text-xs font-extrabold tracking-widest text-pastelBlue uppercase mb-1">02 · Dalam Angka</div>
+            <h2 class="font-serif text-3xl font-bold text-pastelInk">Jejak Prestasi & Komitmen</h2>
+          </div>
+          <p class="text-sm text-slate-600 max-w-md">Data ringkas warga belajar dan dukungan tenaga pendidik.</p>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white/90 rounded-2xl p-5 border border-sky-100">
+            <div class="text-4xl font-extrabold text-pastelInk">800+</div>
+            <div class="text-sm text-slate-600 mt-1">Peserta Didik</div>
+          </div>
+          <div class="bg-white/90 rounded-2xl p-5 border border-sky-100">
+            <div class="text-4xl font-extrabold text-pastelInk">50+</div>
+            <div class="text-sm text-slate-600 mt-1">Guru & Tenaga Kependidikan</div>
+          </div>
+          <div class="bg-white/90 rounded-2xl p-5 border border-sky-100">
+            <div class="text-4xl font-extrabold text-pastelInk">120+</div>
+            <div class="text-sm text-slate-600 mt-1">Capaian Kejuaraan</div>
+          </div>
+          <div class="bg-white/90 rounded-2xl p-5 border border-sky-100">
+            <div class="text-4xl font-extrabold text-pastelInk">18</div>
+            <div class="text-sm text-slate-600 mt-1">Ekstrakurikuler Aktif</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Papan Informasi -->
+    <section id="berita" class="py-20 bg-pastelBg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+          <div class="text-xs font-extrabold tracking-widest text-pastelBlue uppercase mb-1">03 · Papan Informasi</div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk">Berita & Agenda Terbaru</h2>
+        </div>
+        <div id="newsGrid" class="grid md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 04 Sorotan Sekolah -->
+    <section id="sorotan" class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+          <div class="text-xs font-extrabold tracking-widest text-pastelBlue uppercase mb-1">04 · Sorotan Sekolah</div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk">Program & Layanan Unggulan</h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="p-6 rounded-2xl bg-pastelSky/35 border border-sky-100">
+            <div class="text-xs font-bold text-pastelBlue uppercase mb-2">Akademik</div>
+            <h3 class="font-bold text-pastelInk mb-2">Kurikulum Merdeka</h3>
+            <p class="text-sm text-slate-600">Penguatan literasi, numerasi, dan proyek profil pelajar.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-pastelMint/45 border border-emerald-100">
+            <div class="text-xs font-bold text-emerald-700 uppercase mb-2">Digital</div>
+            <h3 class="font-bold text-pastelInk mb-2">Lab Komputer & E-Library</h3>
+            <p class="text-sm text-slate-600">Fasilitas belajar digital untuk mendukung riset siswa.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-pastelLavender/45 border border-violet-100">
+            <div class="text-xs font-bold text-indigo-700 uppercase mb-2">Kesiswaan</div>
+            <h3 class="font-bold text-pastelInk mb-2">Pramuka & OSIS</h3>
+            <p class="text-sm text-slate-600">Pembinaan kepemimpinan, kemandirian, dan gotong royong.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-pastelPeach/50 border border-orange-100">
+            <div class="text-xs font-bold text-amber-700 uppercase mb-2">Layanan</div>
+            <h3 class="font-bold text-pastelInk mb-2">PTSP & E-Surat</h3>
+            <p class="text-sm text-slate-600">Informasi administrasi dan layanan orang tua yang transparan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-pastelSky/45 text-slate-700 py-14 border-t border-sky-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-10">
+      <div>
+        <div class="font-serif text-xl font-bold text-pastelInk mb-2">SMP Negeri 2 Mandiraja</div>
+        <p id="footerAddress" class="text-sm text-slate-600 leading-relaxed mb-4">
+          Jl. Raya Mandiraja, Kecamatan Mandiraja, Kabupaten Banjarnegara, Jawa Tengah.
+        </p>
+        <div id="footerSocials" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-pastelBlue mb-3">Jam Layanan</div>
+        <p class="text-sm">Senin – Kamis: 07.00 – 14.30 WIB</p>
+        <p class="text-sm">Jumat: 07.00 – 11.00 WIB</p>
+        <p class="text-sm">Sabtu: 07.00 – 13.00 WIB</p>
+      </div>
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-pastelBlue mb-3">Kontak Resmi</div>
+        <p id="footerPhone" class="text-sm">Telp: (0286) 331-234</p>
+        <p id="footerEmail" class="text-sm">Email: info@smpn2mandiraja.sch.id</p>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-sky-200/70 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
+      <span>© <span id="yearNow"></span> SMP Negeri 2 Mandiraja. Hak cipta dilindungi.</span>
+      <span>Terintegrasi Supabase</span>
+    </div>
+  </footer>
+
+  <!-- Modal Baca Berita -->
+  <div id="newsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sky-100">
+      <img id="modalNewsImg" src="" alt="" class="w-full h-60 object-cover" />
+      <div class="p-6 sm:p-8">
+        <div id="modalNewsMeta" class="text-xs font-bold text-pastelBlue uppercase mb-2"></div>
+        <h3 id="modalNewsTitle" class="font-serif text-2xl font-bold text-pastelInk mb-4"></h3>
+        <div id="modalNewsEmbeds" class="space-y-4 mb-6"></div>
+        <p id="modalNewsContent" class="text-slate-600 leading-relaxed whitespace-pre-line mb-6"></p>
+        <button type="button" onclick="closeNewsModal()" class="px-5 py-2.5 rounded-xl bg-pastelBlue text-white text-sm font-semibold hover:bg-sky-700">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://pzswmgdpyrebtqvatsvs.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_X3U-Zgs7GX-S0OQOF94xyw_16nKqA9r';
+    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const FALLBACK_LOGO = 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=160&q=80';
+    const FALLBACK_BANNER = 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=80';
+
+    const DEFAULT_PROFILE = {
+      name: 'SMP Negeri 2 Mandiraja',
+      tagline: 'Banjarnegara',
+      address: 'Jl. Raya Mandiraja, Kecamatan Mandiraja, Kabupaten Banjarnegara, Jawa Tengah.',
+      phone: '(0286) 331-234',
+      email: 'info@smpn2mandiraja.sch.id',
+      principal: 'Kepala SMP Negeri 2 Mandiraja',
+      youtubeUrl: '',
+      instagramUrl: '',
+      facebookUrl: '',
+      tiktokUrl: '',
+      visi: 'Mewujudkan peserta didik yang berkarakter, berakhlak mulia, cerdas, dan berwawasan lingkungan di Mandiraja.',
+      logoUrl: FALLBACK_LOGO,
+      bannerUrl: FALLBACK_BANNER
+    };
+
+    const DEFAULT_MENUS = [
+      { id: 'm-beranda', label: 'Beranda', url: '#beranda', pageSlug: '', children: [] },
+      {
+        id: 'm-profil', label: 'Profil', url: '#visi', pageSlug: '',
+        children: [
+          { id: 'c-sejarah', label: 'Sejarah Sekolah', url: '#halaman/sejarah-sekolah', pageSlug: 'sejarah-sekolah' },
+          { id: 'c-visimisi', label: 'Visi & Misi', url: '#visi', pageSlug: '' }
+        ]
+      },
+      {
+        id: 'm-akademik', label: 'Akademik', url: '#sorotan', pageSlug: '',
+        children: [
+          { id: 'c-kurikulum', label: 'Kurikulum Merdeka', url: '#halaman/kurikulum-merdeka', pageSlug: 'kurikulum-merdeka' },
+          { id: 'c-ekskul', label: 'Ekstrakurikuler', url: '#halaman/ekstrakurikuler', pageSlug: 'ekstrakurikuler' }
+        ]
+      },
+      { id: 'm-berita', label: 'Berita', url: '#berita', pageSlug: '', children: [] },
+      { id: 'm-ppdb', label: 'SPMB / PPDB', url: '#halaman/ppdb', pageSlug: 'ppdb', children: [] }
+    ];
+
+    const DEFAULT_PAGES = {
+      'sejarah-sekolah': {
+        title: 'Sejarah SMP Negeri 2 Mandiraja',
+        image: FALLBACK_BANNER,
+        content: 'SMP Negeri 2 Mandiraja hadir sebagai salah satu lembaga pendidikan menengah pertama negeri di Kabupaten Banjarnegara.'
+      },
+      'kurikulum-merdeka': {
+        title: 'Kurikulum Merdeka & Pembelajaran',
+        image: '',
+        content: 'Pembelajaran dirancang kontekstual melalui Projek Penguatan Profil Pelajar Pancasila (P5), literasi, dan numerasi.'
+      },
+      'ekstrakurikuler': {
+        title: 'Ekstrakurikuler Siswa',
+        image: '',
+        content: 'Tersedia Pramuka, PMR, Paskibra, Seni Tari, Paduan Suara, Futsal, Voli, serta KIR/Robotika.'
+      },
+      'ppdb': {
+        title: 'Informasi SPMB / PPDB',
+        image: '',
+        content: 'Informasi jalur pendaftaran, jadwal seleksi, berkas persyaratan, dan alur daftar ulang diumumkan melalui portal sekolah.'
+      }
+    };
+
+    const DEFAULT_NEWS = [
+      {
+        id: 1,
+        title: 'Peringatan Hari Guru & Apresiasi Pendidik Mandiraja',
+        category: 'Kegiatan',
+        date: '25 Nov 2026',
+        image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80',
+        youtube_url: '',
+        embed_url: '',
+        content: 'Keluarga besar SMP Negeri 2 Mandiraja menggelar upacara dan pentas seni sebagai wujud terima kasih kepada para guru.'
+      }
+    ];
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isSafeHttpUrl(url) {
+      if (!url) return false;
+      try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
+    function resolveImageUrl(url, fallback = '') {
+      if (!url) return fallback;
+      const trimmed = url.trim();
+      const m1 = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w1600`;
+      const m2 = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w1600`;
+      return trimmed;
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const match = url.trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : '';
+    }
+
+    function toEmbedUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = rawUrl.trim();
+      const iframeMatch = trimmed.match(/src=["']([^"']+)["']/i);
+      const url = iframeMatch ? iframeMatch[1] : trimmed;
+      if (!isSafeHttpUrl(url)) return '';
+
+      if (url.includes('canva.com/design/')) {
+        const clean = url.split('?')[0].replace(/\/(edit|view)(\/.*)?$/, '');
+        return `${clean}/view?embed`;
+      }
+
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+
+      const docsMatch = url.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/);
+      if (docsMatch) return `https://docs.google.com/${docsMatch[1]}/d/${docsMatch[2]}/preview`;
+
+      return url;
+    }
+
+    function buildNewsEmbedsHtml(item) {
+      const parts = [];
+      const ytId = extractYouTubeId(item.youtube_url || item.youtubeUrl || '');
+      if (ytId) {
+        parts.push(`
+          <div class="rounded-2xl overflow-hidden border border-sky-100 bg-slate-950 aspect-video">
+            <iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(ytId)}" class="w-full h-full" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        `);
+      }
+
+      const embedUrl = toEmbedUrl(item.embed_url || item.embedUrl || '');
+      if (embedUrl) {
+        const safeEmbed = escapeHtml(embedUrl);
+        const isCanva = embedUrl.includes('canva.com');
+        parts.push(`
+          <div class="space-y-2">
+            <div class="rounded-2xl overflow-hidden border border-sky-100 bg-slate-50 ${isCanva ? 'aspect-video' : 'h-96'}">
+              <iframe src="${safeEmbed}" class="w-full h-full" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a href="${safeEmbed}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-bold text-pastelBlue hover:underline">
+              Buka dokumen/desain di tab baru <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        `);
+      }
+      return parts.join('');
+    }
+
+    function attachImageFallback(img, fallback) {
+      img.dataset.fallbackApplied = '';
+      img.onerror = () => {
+        if (img.dataset.fallbackApplied) return;
+        img.dataset.fallbackApplied = '1';
+        if (fallback) img.src = fallback;
+        else img.classList.add('hidden');
+      };
+    }
+
+    function initIcons() {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function getState() {
+      const profile = { ...DEFAULT_PROFILE, ...JSON.parse(localStorage.getItem('smpn2_profile') || '{}') };
+      const menus = JSON.parse(localStorage.getItem('smpn2_menus') || 'null') || DEFAULT_MENUS;
+      const pages = { ...DEFAULT_PAGES, ...JSON.parse(localStorage.getItem('smpn2_pages') || '{}') };
+      const news = JSON.parse(localStorage.getItem('smpn2_news') || 'null') || DEFAULT_NEWS;
+      return { profile, menus, pages, news };
+    }
+
+    function renderProfile(profile) {
+      document.getElementById('schoolName').textContent = profile.name;
+      document.getElementById('schoolTagline').textContent = profile.tagline;
+      document.getElementById('topPhoneText').textContent = profile.phone;
+      document.getElementById('topEmailText').textContent = profile.email;
+      document.getElementById('footerPhone').textContent = `Telp: ${profile.phone}`;
+      document.getElementById('footerEmail').textContent = `Email: ${profile.email}`;
+
+      const principalEl = document.getElementById('principalName');
+      if (principalEl) principalEl.textContent = profile.principal || '';
+
+      document.getElementById('heroVisiText').textContent = profile.visi;
+      document.getElementById('topAddress').textContent = profile.address || DEFAULT_PROFILE.address;
+      document.getElementById('footerAddress').textContent = profile.address || DEFAULT_PROFILE.address;
+
+      const socialLinks = [
+        { label: 'YouTube', url: profile.youtubeUrl },
+        { label: 'Instagram', url: profile.instagramUrl },
+        { label: 'Facebook', url: profile.facebookUrl },
+        { label: 'TikTok', url: profile.tiktokUrl }
+      ].filter((s) => isSafeHttpUrl(s.url));
+
+      const socialEl = document.getElementById('footerSocials');
+      if (socialEl) {
+        socialEl.innerHTML = socialLinks.length
+          ? socialLinks.map((s) => `<a href="${escapeHtml(s.url.trim())}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-sky-200 text-xs font-bold text-pastelBlue hover:bg-pastelSky/50">${escapeHtml(s.label)}</a>`).join('')
+          : '<span class="text-xs text-slate-500">Belum diatur di panel admin.</span>';
+      }
+
+      const logoEl = document.getElementById('schoolLogo');
+      const bannerEl = document.getElementById('heroBannerImg');
+      attachImageFallback(logoEl, FALLBACK_LOGO);
+      attachImageFallback(bannerEl, FALLBACK_BANNER);
+      logoEl.src = resolveImageUrl(profile.logoUrl, FALLBACK_LOGO);
+      bannerEl.src = resolveImageUrl(profile.bannerUrl, FALLBACK_BANNER);
+    }
+
+    function handleMenuClick(event, menu) {
+      if (menu.pageSlug) {
+        event.preventDefault();
+        openPageBySlug(menu.pageSlug, menu.label);
+        return;
+      }
+      if (menu.url && menu.url.startsWith('#halaman/')) {
+        event.preventDefault();
+        openPageBySlug(menu.url.replace('#halaman/', ''), menu.label);
+        return;
+      }
+      showHome(null);
+    }
+
+    function renderMenus(menus) {
+      const desktopNav = document.getElementById('desktopNav');
+      const mobileNav = document.getElementById('mobileNav');
+      desktopNav.innerHTML = '';
+      mobileNav.innerHTML = '';
+
+      menus.forEach((menu) => {
+        const hasChildren = Array.isArray(menu.children) && menu.children.length > 0;
+        const wrap = document.createElement('div');
+        wrap.className = 'relative group';
+
+        const link = document.createElement('a');
+        link.href = menu.url || '#beranda';
+        link.className = 'inline-flex items-center gap-1 px-3.5 py-2 rounded-xl hover:bg-pastelSky/50 hover:text-pastelBlue transition';
+        link.innerHTML = `${escapeHtml(menu.label)}${hasChildren ? '<i data-lucide="chevron-down" class="w-4 h-4 opacity-70"></i>' : ''}`;
+        link.addEventListener('click', (e) => handleMenuClick(e, menu));
+        wrap.appendChild(link);
+
+        if (hasChildren) {
+          const panel = document.createElement('div');
+          panel.className = 'dropdown-panel absolute left-0 top-full pt-2 w-56 z-50';
+          const box = document.createElement('div');
+          box.className = 'bg-white rounded-2xl shadow-lg border border-sky-100 p-2 space-y-1';
+          menu.children.forEach((child) => {
+            const sub = document.createElement('a');
+            sub.href = child.url || '#';
+            sub.className = 'block px-3.5 py-2 rounded-xl text-sm text-slate-700 hover:bg-pastelSky/50 hover:text-pastelBlue transition';
+            sub.textContent = child.label;
+            sub.addEventListener('click', (e) => handleMenuClick(e, child));
+            box.appendChild(sub);
+          });
+          panel.appendChild(box);
+          wrap.appendChild(panel);
+        }
+        desktopNav.appendChild(wrap);
+
+        const mLink = document.createElement('a');
+        mLink.href = menu.url || '#beranda';
+        mLink.className = 'block px-3 py-2 rounded-xl font-semibold text-slate-800 hover:bg-pastelSky/40';
+        mLink.textContent = menu.label;
+        mLink.addEventListener('click', (e) => {
+          handleMenuClick(e, menu);
+          mobileNav.classList.add('hidden');
+        });
+        mobileNav.appendChild(mLink);
+
+        if (hasChildren) {
+          menu.children.forEach((child) => {
+            const mSub = document.createElement('a');
+            mSub.href = child.url || '#';
+            mSub.className = 'block pl-7 pr-3 py-1.5 text-sm text-slate-600 hover:text-pastelBlue';
+            mSub.textContent = `• ${child.label}`;
+            mSub.addEventListener('click', (e) => {
+              handleMenuClick(e, child);
+              mobileNav.classList.add('hidden');
+            });
+            mobileNav.appendChild(mSub);
+          });
+        }
+      });
+    }
+
+    function openPageBySlug(slug, fallbackTitle = '') {
+      const { pages } = getState();
+      const page = pages[slug];
+      document.getElementById('dynPageBreadcrumb').textContent = `Halaman · ${slug}`;
+      document.getElementById('dynPageTitle').textContent = (page && page.title) || fallbackTitle || slug;
+      document.getElementById('dynPageBody').textContent = (page && page.content) || 'Konten halaman sedang disiapkan oleh admin.';
+
+      const imgEl = document.getElementById('dynPageImage');
+      const imgUrl = resolveImageUrl(page && page.image, '');
+      if (imgUrl) {
+        imgEl.classList.remove('hidden');
+        attachImageFallback(imgEl, '');
+        imgEl.src = imgUrl;
+      } else {
+        imgEl.classList.add('hidden');
+      }
+
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('dynamicPageView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      initIcons();
+    }
+
+    function showHome(event) {
+      if (event && event.currentTarget && event.currentTarget.getAttribute('href') === '#beranda') {
+        event.preventDefault();
+      }
+      document.getElementById('dynamicPageView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      initIcons();
+    }
+
+    function renderNews(newsList) {
+      const grid = document.getElementById('newsGrid');
+      grid.innerHTML = '';
+      newsList.forEach((item) => {
+        const imgUrl = resolveImageUrl(item.image, FALLBACK_BANNER);
+        const hasMedia = Boolean(extractYouTubeId(item.youtube_url || item.youtubeUrl || '') || toEmbedUrl(item.embed_url || item.embedUrl || ''));
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-2xl border border-sky-100 overflow-hidden hover:shadow-md transition flex flex-col';
+        card.innerHTML = `
+          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-48 object-cover" />
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="text-xs font-bold text-pastelBlue uppercase mb-2">
+              ${escapeHtml(item.category || 'Berita')} · ${escapeHtml(item.date || '')}${hasMedia ? ' · Media/Embed' : ''}
+            </div>
+            <h3 class="font-serif text-xl font-bold text-pastelInk mb-2">${escapeHtml(item.title)}</h3>
+            <p class="text-sm text-slate-600 line-clamp-3 mb-5 flex-1">${escapeHtml(item.content)}</p>
+            <button type="button" class="text-sm font-bold text-pastelBlue hover:underline inline-flex items-center gap-1 self-start">
+              Baca selengkapnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+        const cardImg = card.querySelector('img');
+        attachImageFallback(cardImg, FALLBACK_BANNER);
+
+        card.querySelector('button').addEventListener('click', () => {
+          const modalImg = document.getElementById('modalNewsImg');
+          attachImageFallback(modalImg, FALLBACK_BANNER);
+          modalImg.src = imgUrl;
+          document.getElementById('modalNewsMeta').textContent = `${item.category || 'Berita'} · ${item.date || ''}`;
+          document.getElementById('modalNewsTitle').textContent = item.title;
+          document.getElementById('modalNewsEmbeds').innerHTML = buildNewsEmbedsHtml(item);
+          document.getElementById('modalNewsContent').textContent = item.content;
+          document.getElementById('newsModal').classList.remove('hidden');
+          initIcons();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function closeNewsModal() {
+      document.getElementById('modalNewsEmbeds').innerHTML = '';
+      document.getElementById('newsModal').classList.add('hidden');
+    }
+
+    async function loadFromSupabaseIfAvailable() {
+      if (!supabaseClient) return;
+      try {
+        const { data: settings } = await supabaseClient.from('site_settings').select('data').eq('id', 'main').maybeSingle();
+        if (settings?.data) localStorage.setItem('smpn2_profile', JSON.stringify(settings.data));
+      } catch (_) {}
+
+      try {
+        const { data: menusRow } = await supabaseClient.from('site_menus').select('data').eq('id', 'main').maybeSingle();
+        if (Array.isArray(menusRow?.data) && menusRow.data.length) localStorage.setItem('smpn2_menus', JSON.stringify(menusRow.data));
+      } catch (_) {}
+
+      try {
+        const { data: pagesRows } = await supabaseClient.from('site_pages').select('slug, data');
+        if (Array.isArray(pagesRows) && pagesRows.length) {
+          const map = {};
+          pagesRows.forEach((r) => { if (r.slug && r.data) map[r.slug] = r.data; });
+          localStorage.setItem('smpn2_pages', JSON.stringify(map));
+        }
+      } catch (_) {}
+
+      try {
+        const { data: newsData } = await supabaseClient.from('news').select('*').order('id', { ascending: false });
+        if (newsData && newsData.length) localStorage.setItem('smpn2_news', JSON.stringify(newsData));
+      } catch (_) {}
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileNav').classList.toggle('hidden');
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('yearNow').textContent = new Date().getFullYear();
+      await loadFromSupabaseIfAvailable();
+      const state = getState();
+      renderProfile(state.profile);
+      renderMenus(state.menus);
+      renderNews(state.news);
+      initIcons();
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'smpn2_profile' || event.key === 'smpn2_menus' || event.key === 'smpn2_pages' || event.key === 'smpn2_news') {
+        const state = getState();
+        renderProfile(state.profile);
+        renderMenus(state.menus);
+        renderNews(state.news);
+        initIcons();
+      }
+    });
+  </script>
+</body>
+</html>
