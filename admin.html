@@ -40,7 +40,7 @@
         <div id="previewNewsMeta" class="text-xs font-bold text-pastelBlue uppercase mb-2"></div>
         <h3 id="previewNewsTitle" class="text-2xl font-extrabold text-pastelInk mb-4"></h3>
         <div id="previewNewsEmbeds" class="space-y-4 mb-6"></div>
-        <p id="previewNewsContent" class="text-slate-600 leading-relaxed whitespace-pre-line mb-6"></p>
+        <div id="previewNewsContent" class="text-slate-600 leading-relaxed mb-6"></div>
         <div class="flex justify-end gap-2">
           <button type="button" id="previewEditBtn" class="px-4 py-2 rounded-xl bg-pastelSky text-pastelInk text-sm font-bold hover:bg-sky-200">
             Edit Berita
@@ -179,7 +179,7 @@
       <section id="tab-news" class="tab-panel space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold">Kelola Berita & Pengumuman</h2>
-          <p class="text-sm text-slate-500">Lihat, edit, tambah, atau hapus berita (mendukung YouTube, dokumen Google Drive, Canva, dan autolink URL di isi berita).</p>
+          <p class="text-sm text-slate-500">Mendukung YouTube, dokumen Google Drive, Canva, autolink URL, dan tabel dengan format <code>[tabel]...[/tabel]</code>.</p>
         </div>
 
         <form id="newsForm" class="bg-white rounded-2xl border border-sky-100 p-6 grid sm:grid-cols-2 gap-4 shadow-sm">
@@ -189,7 +189,7 @@
           <input id="newsImage" type="text" placeholder="URL thumbnail / Supabase Storage / Google Drive" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200" />
           <input id="newsYoutube" type="text" placeholder="Link YouTube (opsional, cth: https://youtu.be/...)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
           <input id="newsEmbed" type="text" placeholder="Link/Iframe Dokumen Drive atau Canva (opsional)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
-          <textarea id="newsContent" rows="4" required placeholder="Isi berita (URL http/https otomatis jadi tautan)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
+          <textarea id="newsContent" rows="5" required placeholder="Isi berita (URL http/https otomatis jadi tautan. Untuk tabel, gunakan [tabel] baris header | baris data [/tabel])..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
           <div class="sm:col-span-2 flex flex-wrap gap-2">
             <button id="newsSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
               Publikasikan Berita
@@ -478,6 +478,55 @@
           return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="text-pastelBlue font-semibold underline hover:text-sky-700 break-all">${cleanUrl}</a>${trailing}`;
         }
       );
+    }
+
+    function formatRichContent(rawText = '') {
+      const text = String(rawText ?? '');
+      const tableRegex = /\[tabel\]\s*([\s\S]*?)\s*\[\/tabel\]/gi;
+      let lastIndex = 0;
+      let html = '';
+      let match;
+
+      while ((match = tableRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex, match.index))}</div>`;
+        }
+
+        const rows = match[1]
+          .split(/\r?\n/)
+          .map((r) => r.trim())
+          .filter(Boolean)
+          .filter((r) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
+
+        if (rows.length) {
+          const parsedRows = rows.map((r) =>
+            r.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
+          );
+          const [header, ...body] = parsedRows;
+
+          const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${
+            header.map((h) => `<th class="px-3 py-2 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
+          }</tr></thead>`;
+
+          const tbody = body.length
+            ? `<tbody>${
+                body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${
+                  cols.map((c) => `<td class="px-3 py-2 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
+                }</tr>`).join('')
+              }</tbody>`
+            : '';
+
+          html += `<div class="my-4 overflow-x-auto rounded-xl border border-sky-200"><table class="w-full border-collapse">${thead}${tbody}</table></div>`;
+        }
+
+        lastIndex = match.index + match[0].length;
+      }
+
+      if (lastIndex < text.length) {
+        html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex))}</div>`;
+      }
+
+      return html;
     }
 
     function showToast(msg) {
@@ -786,7 +835,7 @@
       document.getElementById('previewNewsMeta').textContent = `${item.category || 'Berita'} · ${item.date || ''}`;
       document.getElementById('previewNewsTitle').textContent = item.title;
       document.getElementById('previewNewsEmbeds').innerHTML = buildNewsEmbedsHtml(item);
-      document.getElementById('previewNewsContent').innerHTML = linkifyEscapedText(item.content);
+      document.getElementById('previewNewsContent').innerHTML = formatRichContent(item.content);
       document.getElementById('newsPreviewModal').classList.remove('hidden');
     }
 

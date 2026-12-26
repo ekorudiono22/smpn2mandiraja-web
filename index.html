@@ -106,7 +106,7 @@
         <div class="p-6 sm:p-10">
           <div id="dynPageBreadcrumb" class="text-xs uppercase tracking-widest text-pastelBlue font-bold mb-2"></div>
           <h1 id="dynPageTitle" class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk mb-6"></h1>
-          <div id="dynPageBody" class="prose prose-slate max-w-none text-slate-700 leading-relaxed whitespace-pre-line"></div>
+          <div id="dynPageBody" class="prose prose-slate max-w-none text-slate-700 leading-relaxed"></div>
         </div>
       </article>
     </div>
@@ -349,7 +349,7 @@
         <div id="modalNewsMeta" class="text-xs font-bold text-pastelBlue uppercase mb-2"></div>
         <h3 id="modalNewsTitle" class="font-serif text-2xl font-bold text-pastelInk mb-4"></h3>
         <div id="modalNewsEmbeds" class="space-y-4 mb-6"></div>
-        <p id="modalNewsContent" class="text-slate-600 leading-relaxed whitespace-pre-line mb-6"></p>
+        <div id="modalNewsContent" class="text-slate-600 leading-relaxed mb-6"></div>
         <button type="button" onclick="closeNewsModal()" class="px-5 py-2.5 rounded-xl bg-pastelBlue text-white text-sm font-semibold hover:bg-sky-700">
           Tutup
         </button>
@@ -499,6 +499,55 @@
           return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="text-pastelBlue font-semibold underline hover:text-sky-700 break-all">${cleanUrl}</a>${trailing}`;
         }
       );
+    }
+
+    function formatRichContent(rawText = '') {
+      const text = String(rawText ?? '');
+      const tableRegex = /\[tabel\]\s*([\s\S]*?)\s*\[\/tabel\]/gi;
+      let lastIndex = 0;
+      let html = '';
+      let match;
+
+      while ((match = tableRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex, match.index))}</div>`;
+        }
+
+        const rows = match[1]
+          .split(/\r?\n/)
+          .map((r) => r.trim())
+          .filter(Boolean)
+          .filter((r) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
+
+        if (rows.length) {
+          const parsedRows = rows.map((r) =>
+            r.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
+          );
+          const [header, ...body] = parsedRows;
+
+          const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${
+            header.map((h) => `<th class="px-3 py-2 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
+          }</tr></thead>`;
+
+          const tbody = body.length
+            ? `<tbody>${
+                body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${
+                  cols.map((c) => `<td class="px-3 py-2 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
+                }</tr>`).join('')
+              }</tbody>`
+            : '';
+
+          html += `<div class="my-4 overflow-x-auto rounded-xl border border-sky-200"><table class="w-full border-collapse">${thead}${tbody}</table></div>`;
+        }
+
+        lastIndex = match.index + match[0].length;
+      }
+
+      if (lastIndex < text.length) {
+        html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex))}</div>`;
+      }
+
+      return html;
     }
 
     function extractDriveId(input = '') {
@@ -716,7 +765,7 @@
       const page = pages[slug];
       document.getElementById('dynPageBreadcrumb').textContent = `Halaman · ${slug}`;
       document.getElementById('dynPageTitle').textContent = (page && page.title) || fallbackTitle || slug;
-      document.getElementById('dynPageBody').innerHTML = linkifyEscapedText((page && page.content) || 'Konten halaman sedang disiapkan oleh admin.');
+      document.getElementById('dynPageBody').innerHTML = formatRichContent((page && page.content) || 'Konten halaman sedang disiapkan oleh admin.');
 
       const imgEl = document.getElementById('dynPageImage');
       const imgUrl = resolveImageUrl(page && page.image, '');
@@ -774,7 +823,7 @@
           document.getElementById('modalNewsMeta').textContent = `${item.category || 'Berita'} · ${item.date || ''}`;
           document.getElementById('modalNewsTitle').textContent = item.title;
           document.getElementById('modalNewsEmbeds').innerHTML = buildNewsEmbedsHtml(item);
-          document.getElementById('modalNewsContent').innerHTML = linkifyEscapedText(item.content);
+          document.getElementById('modalNewsContent').innerHTML = formatRichContent(item.content);
           document.getElementById('newsModal').classList.remove('hidden');
           initIcons();
         });
