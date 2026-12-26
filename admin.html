@@ -160,10 +160,11 @@
       <section id="tab-gallery" class="tab-panel hidden space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold">Galeri Foto & Video (Google Drive)</h2>
-          <p class="text-sm text-slate-500">Simpan metadata link Google Drive ke Supabase. Bisa tempel satu atau banyak link sekaligus (1 link per baris).</p>
+          <p class="text-sm text-slate-500">Simpan metadata link Google Drive ke Supabase. Bisa tempel satu atau banyak link sekaligus (1 link per baris), serta edit item yang sudah ada.</p>
         </div>
 
         <form id="galleryForm" class="bg-white rounded-2xl border border-sky-100 p-6 grid sm:grid-cols-2 gap-4 shadow-sm">
+          <input id="galleryEditId" type="hidden" />
           <input id="galleryTitle" type="text" placeholder="Judul (opsional jika massal, cth: Upacara Hari Guru)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
           <div class="grid grid-cols-2 gap-2">
             <input id="galleryAlbum" type="text" value="Umum" placeholder="Album / Kegiatan" class="px-4 py-2.5 rounded-xl border border-sky-200" />
@@ -172,11 +173,16 @@
               <option value="video">Video</option>
             </select>
           </div>
-          <textarea id="galleryDriveLinks" rows="4" required placeholder="Tempel link Google Drive (bisa lebih dari 1, satu link per baris)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
+          <textarea id="galleryDriveLinks" rows="4" required placeholder="Tempel link Google Drive (bisa lebih dari 1 saat tambah baru, satu link per baris)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
           <div class="sm:col-span-2 flex items-center justify-between flex-wrap gap-2">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
-              Simpan ke Galeri
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button id="gallerySubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
+                Simpan ke Galeri
+              </button>
+              <button id="galleryCancelEditBtn" type="button" onclick="resetGalleryForm()" class="hidden px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                Batal Edit
+              </button>
+            </div>
             <span class="text-xs text-slate-500">Pastikan sharing file Drive diset <strong>Anyone with the link (Viewer)</strong>.</span>
           </div>
         </form>
@@ -541,13 +547,38 @@
               <div class="text-[11px] font-bold uppercase text-pastelBlue">${escapeHtml(item.album || 'Umum')} · ${escapeHtml(item.media_type || 'image')}</div>
               <div class="font-bold text-sm text-pastelInk line-clamp-2">${escapeHtml(item.title)}</div>
             </div>
-            <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center justify-between pt-1 gap-2">
               <a href="${escapeHtml(item.drive_url || '#')}" target="_blank" rel="noopener" class="text-xs font-bold text-pastelBlue hover:underline">Drive</a>
-              <button type="button" onclick="deleteGalleryItem('${escapeHtml(item.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="startEditGalleryItem('${escapeHtml(item.id)}')" class="text-xs font-bold text-amber-700 hover:underline">Edit</button>
+                <button type="button" onclick="deleteGalleryItem('${escapeHtml(item.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>
+              </div>
             </div>
           </div>
         </div>
       `).join('');
+    }
+
+    function startEditGalleryItem(id) {
+      const item = getGallery().find((g) => String(g.id) === String(id));
+      if (!item) return;
+      document.getElementById('galleryEditId').value = item.id;
+      document.getElementById('galleryTitle').value = item.title || '';
+      document.getElementById('galleryAlbum').value = item.album || 'Umum';
+      document.getElementById('galleryType').value = item.media_type === 'video' ? 'video' : 'image';
+      document.getElementById('galleryDriveLinks').value = item.drive_url || '';
+      document.getElementById('gallerySubmitBtn').textContent = 'Simpan Perubahan Galeri';
+      document.getElementById('galleryCancelEditBtn').classList.remove('hidden');
+      document.getElementById('galleryForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetGalleryForm() {
+      const currentAlbum = document.getElementById('galleryAlbum').value || 'Umum';
+      document.getElementById('galleryEditId').value = '';
+      document.getElementById('galleryForm').reset();
+      document.getElementById('galleryAlbum').value = currentAlbum;
+      document.getElementById('gallerySubmitBtn').textContent = 'Simpan ke Galeri';
+      document.getElementById('galleryCancelEditBtn').classList.add('hidden');
     }
 
     async function deleteGalleryItem(id) {
@@ -557,6 +588,9 @@
       }
       const updated = getGallery().filter((g) => String(g.id) !== String(id));
       localStorage.setItem('smpn2_gallery', JSON.stringify(updated));
+      if (String(document.getElementById('galleryEditId').value) === String(id)) {
+        resetGalleryForm();
+      }
       renderGalleryAdmin();
       showToast('Item galeri dihapus');
     }
@@ -882,6 +916,7 @@
 
     document.getElementById('galleryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const editId = document.getElementById('galleryEditId').value.trim();
       const baseTitle = document.getElementById('galleryTitle').value.trim();
       const album = document.getElementById('galleryAlbum').value.trim() || 'Umum';
       const mediaType = document.getElementById('galleryType').value === 'video' ? 'video' : 'image';
@@ -889,6 +924,41 @@
         .split(/\r?\n/)
         .map((l) => l.trim())
         .filter(Boolean);
+
+      if (editId) {
+        const existing = getGallery().find((g) => String(g.id) === String(editId));
+        const driveUrl = lines[0] || existing?.drive_url || '';
+        const driveId = extractDriveId(driveUrl) || existing?.drive_id || '';
+        if (!driveId) {
+          return showToast('Link Google Drive tidak valid.');
+        }
+
+        const updatedPayload = {
+          title: baseTitle || existing?.title || `Dokumentasi ${album}`,
+          album,
+          media_type: mediaType,
+          drive_url: driveUrl,
+          drive_id: driveId,
+          thumb_url: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`
+        };
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient
+            .from('gallery_items')
+            .update(updatedPayload)
+            .eq('id', editId);
+          if (error) return showToast(`Gagal update galeri: ${error.message}`);
+        }
+
+        const updatedList = getGallery().map((g) =>
+          String(g.id) === String(editId) ? { ...g, ...updatedPayload } : g
+        );
+        localStorage.setItem('smpn2_gallery', JSON.stringify(updatedList));
+        resetGalleryForm();
+        renderGalleryAdmin();
+        showToast('Perubahan galeri disimpan');
+        return;
+      }
 
       const rows = lines.map((driveUrl, idx) => {
         const driveId = extractDriveId(driveUrl);
@@ -917,8 +987,7 @@
         localStorage.setItem('smpn2_gallery', JSON.stringify([...fallbackRows, ...getGallery()]));
       }
 
-      document.getElementById('galleryForm').reset();
-      document.getElementById('galleryAlbum').value = album;
+      resetGalleryForm();
       renderGalleryAdmin();
       showToast(`${rows.length} item galeri disimpan`);
     });
