@@ -97,7 +97,7 @@
 
   <!-- Dynamic Page View -->
   <section id="dynamicPageView" class="hidden min-h-[70vh] py-14 bg-pastelBg">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <button type="button" onclick="showHome(event)" class="inline-flex items-center gap-2 text-sm font-semibold text-pastelBlue hover:underline mb-6">
         <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Beranda
       </button>
@@ -106,7 +106,7 @@
         <div class="p-6 sm:p-10">
           <div id="dynPageBreadcrumb" class="text-xs uppercase tracking-widest text-pastelBlue font-bold mb-2"></div>
           <h1 id="dynPageTitle" class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk mb-6"></h1>
-          <div id="dynPageBody" class="prose prose-slate max-w-none text-slate-700 leading-relaxed"></div>
+          <div id="dynPageBody" class="max-w-none text-slate-700 leading-relaxed"></div>
         </div>
       </article>
     </div>
@@ -343,11 +343,11 @@
 
   <!-- Modal Baca Berita -->
   <div id="newsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sky-100">
-      <img id="modalNewsImg" src="" alt="" class="w-full h-60 object-cover" />
-      <div class="p-6 sm:p-8">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sky-100">
+      <img id="modalNewsImg" src="" alt="" class="hidden w-full h-64 sm:h-80 object-cover" />
+      <div class="p-6 sm:p-10">
         <div id="modalNewsMeta" class="text-xs font-bold text-pastelBlue uppercase mb-2"></div>
-        <h3 id="modalNewsTitle" class="font-serif text-2xl font-bold text-pastelInk mb-4"></h3>
+        <h3 id="modalNewsTitle" class="font-serif text-2xl sm:text-3xl font-bold text-pastelInk mb-4"></h3>
         <div id="modalNewsEmbeds" class="space-y-4 mb-6"></div>
         <div id="modalNewsContent" class="text-slate-600 leading-relaxed mb-6"></div>
         <button type="button" onclick="closeNewsModal()" class="px-5 py-2.5 rounded-xl bg-pastelBlue text-white text-sm font-semibold hover:bg-sky-700">
@@ -501,6 +501,13 @@
       );
     }
 
+    function summarizeNewsExcerpt(rawText = '') {
+      return String(rawText ?? '')
+        .replace(/\[tabel\]\s*[\s\S]*?\s*\[\/tabel\]/gi, ' [Tabel] ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function formatRichContent(rawText = '') {
       const text = String(rawText ?? '');
       const tableRegex = /\[tabel\]\s*([\s\S]*?)\s*\[\/tabel\]/gi;
@@ -526,18 +533,18 @@
           const [header, ...body] = parsedRows;
 
           const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${
-            header.map((h) => `<th class="px-3 py-2 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
+            header.map((h) => `<th class="px-3.5 py-2.5 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
           }</tr></thead>`;
 
           const tbody = body.length
             ? `<tbody>${
                 body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${
-                  cols.map((c) => `<td class="px-3 py-2 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
+                  cols.map((c) => `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
                 }</tr>`).join('')
               }</tbody>`
             : '';
 
-          html += `<div class="my-4 overflow-x-auto rounded-xl border border-sky-200"><table class="w-full border-collapse">${thead}${tbody}</table></div>`;
+          html += `<div class="my-5 w-full overflow-x-auto rounded-xl border border-sky-200"><table class="w-full min-w-full table-auto border-collapse">${thead}${tbody}</table></div>`;
         }
 
         lastIndex = match.index + match[0].length;
@@ -559,8 +566,8 @@
     }
 
     function resolveImageUrl(url, fallback = '') {
-      if (!url) return fallback;
-      const trimmed = url.trim();
+      if (!url || !String(url).trim()) return fallback;
+      const trimmed = String(url).trim();
       const driveId = extractDriveId(trimmed);
       if (driveId && trimmed.includes('drive.google.com')) {
         return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
@@ -775,6 +782,7 @@
         imgEl.src = imgUrl;
       } else {
         imgEl.classList.add('hidden');
+        imgEl.removeAttribute('src');
       }
 
       document.getElementById('homeView').classList.add('hidden');
@@ -796,30 +804,37 @@
       const grid = document.getElementById('newsGrid');
       grid.innerHTML = '';
       newsList.forEach((item) => {
-        const imgUrl = resolveImageUrl(item.image, FALLBACK_BANNER);
+        const imgUrl = resolveImageUrl(item.image, '');
         const hasMedia = Boolean(extractYouTubeId(item.youtube_url || item.youtubeUrl || '') || toEmbedUrl(item.embed_url || item.embedUrl || ''));
+        const excerpt = summarizeNewsExcerpt(item.content);
         const card = document.createElement('article');
         card.className = 'bg-white rounded-2xl border border-sky-100 overflow-hidden hover:shadow-md transition flex flex-col';
         card.innerHTML = `
-          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-48 object-cover" />
+          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-48 object-cover" />` : ''}
           <div class="p-6 flex-1 flex flex-col">
             <div class="text-xs font-bold text-pastelBlue uppercase mb-2">
               ${escapeHtml(item.category || 'Berita')} · ${escapeHtml(item.date || '')}${hasMedia ? ' · Media/Embed' : ''}
             </div>
             <h3 class="font-serif text-xl font-bold text-pastelInk mb-2">${escapeHtml(item.title)}</h3>
-            <p class="text-sm text-slate-600 line-clamp-3 mb-5 flex-1">${escapeHtml(item.content)}</p>
+            <p class="text-sm text-slate-600 line-clamp-3 mb-5 flex-1">${escapeHtml(excerpt)}</p>
             <button type="button" class="text-sm font-bold text-pastelBlue hover:underline inline-flex items-center gap-1 self-start">
               Baca selengkapnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </div>
         `;
         const cardImg = card.querySelector('img');
-        attachImageFallback(cardImg, FALLBACK_BANNER);
+        if (cardImg) attachImageFallback(cardImg, '');
 
         card.querySelector('button').addEventListener('click', () => {
           const modalImg = document.getElementById('modalNewsImg');
-          attachImageFallback(modalImg, FALLBACK_BANNER);
-          modalImg.src = imgUrl;
+          if (imgUrl) {
+            modalImg.classList.remove('hidden');
+            attachImageFallback(modalImg, '');
+            modalImg.src = imgUrl;
+          } else {
+            modalImg.classList.add('hidden');
+            modalImg.removeAttribute('src');
+          }
           document.getElementById('modalNewsMeta').textContent = `${item.category || 'Berita'} · ${item.date || ''}`;
           document.getElementById('modalNewsTitle').textContent = item.title;
           document.getElementById('modalNewsEmbeds').innerHTML = buildNewsEmbedsHtml(item);
