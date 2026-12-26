@@ -80,7 +80,7 @@
             SMP Negeri 2 Mandiraja
           </div>
           <div id="schoolTagline" class="text-[11px] uppercase tracking-widest text-pastelBlue font-bold">
-            Banjarnegara - Jawa Tengah
+            Banjarnegara
           </div>
         </div>
       </a>
@@ -287,6 +287,30 @@
         </div>
       </div>
     </section>
+
+    <!-- 05 Galeri Foto & Video (Google Drive) -->
+    <section id="galeri" class="py-20 bg-pastelBg border-t border-sky-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="text-xs font-extrabold tracking-widest text-pastelBlue uppercase mb-1">05 · Galeri Dokumentasi</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk">Foto & Video Kegiatan</h2>
+            <p class="text-sm text-slate-600 mt-1">Media tersimpan di Google Drive agar akses halaman tetap ringan.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-gallery-type="all" class="gallery-filter px-4 py-2 rounded-full text-xs font-bold bg-pastelBlue text-white">Semua</button>
+            <button type="button" data-gallery-type="image" class="gallery-filter px-4 py-2 rounded-full text-xs font-bold bg-white border border-sky-200 text-pastelInk hover:bg-pastelSky/50">Foto</button>
+            <button type="button" data-gallery-type="video" class="gallery-filter px-4 py-2 rounded-full text-xs font-bold bg-white border border-sky-200 text-pastelInk hover:bg-pastelSky/50">Video</button>
+            <select id="galleryAlbumFilter" class="px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-sky-200 text-pastelInk">
+              <option value="all">Semua Album</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="galleryGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -313,7 +337,7 @@
     </div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-sky-200/70 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
       <span>© <span id="yearNow"></span> SMP Negeri 2 Mandiraja. Hak cipta dilindungi.</span>
-      <span>Terintegrasi Supabase</span>
+      <span>Terintegrasi Supabase & Google Drive</span>
     </div>
   </footer>
 
@@ -329,6 +353,27 @@
         <button type="button" onclick="closeNewsModal()" class="px-5 py-2.5 rounded-xl bg-pastelBlue text-white text-sm font-semibold hover:bg-sky-700">
           Tutup
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lightbox Galeri -->
+  <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-sky-100">
+      <div id="galleryModalStage" class="bg-slate-950 flex items-center justify-center min-h-[260px]"></div>
+      <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div id="galleryModalMeta" class="text-xs font-bold text-pastelBlue uppercase mb-1"></div>
+          <h3 id="galleryModalTitle" class="font-serif text-2xl font-bold text-pastelInk"></h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="galleryModalDriveLink" href="#" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-pastelSky text-pastelInk text-sm font-bold hover:bg-sky-200">
+            Buka di Drive
+          </a>
+          <button type="button" onclick="closeGalleryModal()" class="px-5 py-2.5 rounded-xl bg-pastelBlue text-white text-sm font-semibold hover:bg-sky-700">
+            Tutup
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -376,6 +421,7 @@
         ]
       },
       { id: 'm-berita', label: 'Berita', url: '#berita', pageSlug: '', children: [] },
+      { id: 'm-galeri', label: 'Galeri', url: '#galeri', pageSlug: '', children: [] },
       { id: 'm-ppdb', label: 'SPMB / PPDB', url: '#halaman/ppdb', pageSlug: 'ppdb', children: [] }
     ];
 
@@ -415,6 +461,10 @@
       }
     ];
 
+    let galleryTypeFilter = 'all';
+    let galleryAlbumFilter = 'all';
+    let cachedGalleryItems = [];
+
     function escapeHtml(value) {
       return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -434,13 +484,21 @@
       }
     }
 
+    function extractDriveId(input = '') {
+      const trimmed = String(input || '').trim();
+      const m1 = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m2 ? m2[1] : '';
+    }
+
     function resolveImageUrl(url, fallback = '') {
       if (!url) return fallback;
       const trimmed = url.trim();
-      const m1 = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (m1 && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w1600`;
-      const m2 = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (m2 && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w1600`;
+      const driveId = extractDriveId(trimmed);
+      if (driveId && trimmed.includes('drive.google.com')) {
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+      }
       return trimmed;
     }
 
@@ -519,7 +577,8 @@
       const menus = JSON.parse(localStorage.getItem('smpn2_menus') || 'null') || DEFAULT_MENUS;
       const pages = { ...DEFAULT_PAGES, ...JSON.parse(localStorage.getItem('smpn2_pages') || '{}') };
       const news = JSON.parse(localStorage.getItem('smpn2_news') || 'null') || DEFAULT_NEWS;
-      return { profile, menus, pages, news };
+      const gallery = JSON.parse(localStorage.getItem('smpn2_gallery') || '[]');
+      return { profile, menus, pages, news, gallery };
     }
 
     function renderProfile(profile) {
@@ -676,7 +735,7 @@
         const card = document.createElement('article');
         card.className = 'bg-white rounded-2xl border border-sky-100 overflow-hidden hover:shadow-md transition flex flex-col';
         card.innerHTML = `
-          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-48 object-cover" />
+          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-48 object-cover" />
           <div class="p-6 flex-1 flex flex-col">
             <div class="text-xs font-bold text-pastelBlue uppercase mb-2">
               ${escapeHtml(item.category || 'Berita')} · ${escapeHtml(item.date || '')}${hasMedia ? ' · Media/Embed' : ''}
@@ -711,6 +770,84 @@
       document.getElementById('newsModal').classList.add('hidden');
     }
 
+    function renderGalleryFilters(items) {
+      const albumSelect = document.getElementById('galleryAlbumFilter');
+      const albums = [...new Set(items.map((i) => (i.album || 'Umum').trim()).filter(Boolean))];
+      albumSelect.innerHTML = '<option value="all">Semua Album</option>' + albums.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (albums.includes(galleryAlbumFilter)) albumSelect.value = galleryAlbumFilter;
+      else galleryAlbumFilter = 'all';
+    }
+
+    function openGalleryModal(item) {
+      const stage = document.getElementById('galleryModalStage');
+      const driveId = item.drive_id || extractDriveId(item.drive_url || '');
+      const previewUrl = driveId ? `https://drive.google.com/file/d/${driveId}/preview` : '';
+      const thumbUrl = resolveImageUrl(item.thumb_url || item.drive_url || '', FALLBACK_BANNER);
+
+      if (item.media_type === 'video' && previewUrl) {
+        stage.innerHTML = `<div class="w-full aspect-video"><iframe src="${escapeHtml(previewUrl)}" class="w-full h-full" allowfullscreen allow="autoplay"></iframe></div>`;
+      } else {
+        stage.innerHTML = `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.title)}" class="w-full max-h-[70vh] object-contain" />`;
+      }
+
+      document.getElementById('galleryModalMeta').textContent = `${item.album || 'Umum'} · ${(item.media_type || 'image').toUpperCase()}`;
+      document.getElementById('galleryModalTitle').textContent = item.title || 'Dokumentasi';
+      const driveLink = document.getElementById('galleryModalDriveLink');
+      if (isSafeHttpUrl(item.drive_url)) {
+        driveLink.href = item.drive_url.trim();
+        driveLink.classList.remove('hidden');
+      } else {
+        driveLink.classList.add('hidden');
+      }
+      document.getElementById('galleryModal').classList.remove('hidden');
+      initIcons();
+    }
+
+    function closeGalleryModal() {
+      document.getElementById('galleryModalStage').innerHTML = '';
+      document.getElementById('galleryModal').classList.add('hidden');
+    }
+
+    function renderGallery(items) {
+      cachedGalleryItems = Array.isArray(items) ? items : [];
+      renderGalleryFilters(cachedGalleryItems);
+
+      const grid = document.getElementById('galleryGrid');
+      const filtered = cachedGalleryItems.filter((item) => {
+        const matchType = galleryTypeFilter === 'all' || item.media_type === galleryTypeFilter;
+        const matchAlbum = galleryAlbumFilter === 'all' || (item.album || 'Umum') === galleryAlbumFilter;
+        return matchType && matchAlbum;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-sky-100 p-8 text-center text-sm text-slate-500">Belum ada item galeri untuk filter ini.</div>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      filtered.forEach((item) => {
+        const thumbUrl = resolveImageUrl(item.thumb_url || item.drive_url || '', FALLBACK_BANNER);
+        const isVideo = item.media_type === 'video';
+        const card = document.createElement('article');
+        card.className = 'group bg-white rounded-2xl border border-sky-100 overflow-hidden hover:shadow-md transition cursor-pointer flex flex-col';
+        card.innerHTML = `
+          <div class="relative aspect-video bg-slate-100 overflow-hidden">
+            <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${isVideo ? '<span class="absolute inset-0 flex items-center justify-center bg-slate-900/25"><span class="w-12 h-12 rounded-full bg-white/95 text-pastelInk flex items-center justify-center shadow"><i data-lucide="play" class="w-5 h-5 fill-current"></i></span></span>' : ''}
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div class="text-[11px] font-bold uppercase text-pastelBlue mb-1">${escapeHtml(item.album || 'Umum')} · ${isVideo ? 'Video' : 'Foto'}</div>
+            <h3 class="font-bold text-pastelInk text-sm line-clamp-2">${escapeHtml(item.title)}</h3>
+          </div>
+        `;
+        const img = card.querySelector('img');
+        attachImageFallback(img, FALLBACK_BANNER);
+        card.addEventListener('click', () => openGalleryModal(item));
+        grid.appendChild(card);
+      });
+      initIcons();
+    }
+
     async function loadFromSupabaseIfAvailable() {
       if (!supabaseClient) return;
       try {
@@ -736,7 +873,30 @@
         const { data: newsData } = await supabaseClient.from('news').select('*').order('id', { ascending: false });
         if (newsData && newsData.length) localStorage.setItem('smpn2_news', JSON.stringify(newsData));
       } catch (_) {}
+
+      try {
+        const { data: galleryData } = await supabaseClient.from('gallery_items').select('*').order('id', { ascending: false });
+        if (Array.isArray(galleryData)) localStorage.setItem('smpn2_gallery', JSON.stringify(galleryData));
+      } catch (_) {}
     }
+
+    document.querySelectorAll('.gallery-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        galleryTypeFilter = btn.dataset.galleryType || 'all';
+        document.querySelectorAll('.gallery-filter').forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'gallery-filter px-4 py-2 rounded-full text-xs font-bold bg-pastelBlue text-white'
+            : 'gallery-filter px-4 py-2 rounded-full text-xs font-bold bg-white border border-sky-200 text-pastelInk hover:bg-pastelSky/50';
+        });
+        renderGallery(cachedGalleryItems);
+      });
+    });
+
+    document.getElementById('galleryAlbumFilter').addEventListener('change', (e) => {
+      galleryAlbumFilter = e.target.value;
+      renderGallery(cachedGalleryItems);
+    });
 
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
       document.getElementById('mobileNav').classList.toggle('hidden');
@@ -749,15 +909,17 @@
       renderProfile(state.profile);
       renderMenus(state.menus);
       renderNews(state.news);
+      renderGallery(state.gallery);
       initIcons();
     });
 
     window.addEventListener('storage', (event) => {
-      if (event.key === 'smpn2_profile' || event.key === 'smpn2_menus' || event.key === 'smpn2_pages' || event.key === 'smpn2_news') {
+      if (['smpn2_profile', 'smpn2_menus', 'smpn2_pages', 'smpn2_news', 'smpn2_gallery'].includes(event.key)) {
         const state = getState();
         renderProfile(state.profile);
         renderMenus(state.menus);
         renderNews(state.news);
+        renderGallery(state.gallery);
         initIcons();
       }
     });

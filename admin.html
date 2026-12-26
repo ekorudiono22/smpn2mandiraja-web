@@ -102,6 +102,9 @@
           <button data-tab="news" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-pastelBlue text-white text-left">
             <i data-lucide="newspaper" class="w-4 h-4"></i> Kelola Berita
           </button>
+          <button data-tab="gallery" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
+            <i data-lucide="images" class="w-4 h-4"></i> Galeri Drive
+          </button>
           <button data-tab="menus" class="tab-btn admin-only w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
             <i data-lucide="menu" class="w-4 h-4"></i> Menu, Dropdown & Halaman
           </button>
@@ -151,6 +154,34 @@
         </form>
 
         <div id="newsList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB GALERI GOOGLE DRIVE -->
+      <section id="tab-gallery" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold">Galeri Foto & Video (Google Drive)</h2>
+          <p class="text-sm text-slate-500">Simpan metadata link Google Drive ke Supabase. Bisa tempel satu atau banyak link sekaligus (1 link per baris).</p>
+        </div>
+
+        <form id="galleryForm" class="bg-white rounded-2xl border border-sky-100 p-6 grid sm:grid-cols-2 gap-4 shadow-sm">
+          <input id="galleryTitle" type="text" placeholder="Judul (opsional jika massal, cth: Upacara Hari Guru)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="galleryAlbum" type="text" value="Umum" placeholder="Album / Kegiatan" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+            <select id="galleryType" class="px-4 py-2.5 rounded-xl border border-sky-200 bg-white">
+              <option value="image">Foto</option>
+              <option value="video">Video</option>
+            </select>
+          </div>
+          <textarea id="galleryDriveLinks" rows="4" required placeholder="Tempel link Google Drive (bisa lebih dari 1, satu link per baris)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
+          <div class="sm:col-span-2 flex items-center justify-between flex-wrap gap-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
+              Simpan ke Galeri
+            </button>
+            <span class="text-xs text-slate-500">Pastikan sharing file Drive diset <strong>Anyone with the link (Viewer)</strong>.</span>
+          </div>
+        </form>
+
+        <div id="galleryAdminList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
       <!-- TAB 2: MENU, DROPDOWN & HALAMAN -->
@@ -326,13 +357,21 @@
       return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     }
 
+    function extractDriveId(input = '') {
+      const trimmed = String(input || '').trim();
+      const m1 = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m2 ? m2[1] : '';
+    }
+
     function resolveImageUrl(url) {
       if (!url) return '';
       const trimmed = url.trim();
-      const m1 = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (m1 && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w1600`;
-      const m2 = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (m2 && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w1600`;
+      const driveId = extractDriveId(trimmed);
+      if (driveId && trimmed.includes('drive.google.com')) {
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+      }
       return trimmed;
     }
 
@@ -393,6 +432,7 @@
     function getMenus() { return JSON.parse(localStorage.getItem('smpn2_menus') || '[]'); }
     function getPages() { return JSON.parse(localStorage.getItem('smpn2_pages') || '{}'); }
     function getProfile() { return JSON.parse(localStorage.getItem('smpn2_profile') || '{}'); }
+    function getGallery() { return JSON.parse(localStorage.getItem('smpn2_gallery') || '[]'); }
 
     function applyLoginBranding(profile) {
       const logoEl = document.getElementById('loginLogo');
@@ -447,7 +487,8 @@
     }
 
     function switchTab(tabName) {
-      if (tabName !== 'news' && currentSession?.role !== 'admin') return;
+      const adminOnlyTabs = ['menus', 'profile', 'accounts'];
+      if (adminOnlyTabs.includes(tabName) && currentSession?.role !== 'admin') return;
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach((b) => {
@@ -473,6 +514,51 @@
           </div>
         </div>
       `).join('') || '<p class="text-sm text-slate-500">Belum ada berita.</p>';
+    }
+
+    async function loadGalleryAdmin() {
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.from('gallery_items').select('*').order('id', { ascending: false });
+        if (!error && Array.isArray(data)) {
+          localStorage.setItem('smpn2_gallery', JSON.stringify(data));
+        }
+      }
+      renderGalleryAdmin();
+    }
+
+    function renderGalleryAdmin() {
+      const items = getGallery();
+      const el = document.getElementById('galleryAdminList');
+      if (!items.length) {
+        el.innerHTML = '<p class="text-sm text-slate-500 sm:col-span-2 lg:col-span-3">Belum ada item galeri Drive.</p>';
+        return;
+      }
+      el.innerHTML = items.map((item) => `
+        <div class="bg-white rounded-xl border border-sky-100 overflow-hidden shadow-sm flex flex-col">
+          <img src="${escapeHtml(resolveImageUrl(item.thumb_url || item.drive_url || ''))}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-36 object-cover bg-slate-100" />
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-pastelBlue">${escapeHtml(item.album || 'Umum')} · ${escapeHtml(item.media_type || 'image')}</div>
+              <div class="font-bold text-sm text-pastelInk line-clamp-2">${escapeHtml(item.title)}</div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <a href="${escapeHtml(item.drive_url || '#')}" target="_blank" rel="noopener" class="text-xs font-bold text-pastelBlue hover:underline">Drive</a>
+              <button type="button" onclick="deleteGalleryItem('${escapeHtml(item.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function deleteGalleryItem(id) {
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('gallery_items').delete().eq('id', id);
+        if (error) return showToast(`Gagal hapus galeri: ${error.message}`);
+      }
+      const updated = getGallery().filter((g) => String(g.id) !== String(id));
+      localStorage.setItem('smpn2_gallery', JSON.stringify(updated));
+      renderGalleryAdmin();
+      showToast('Item galeri dihapus');
     }
 
     function openNewsPreview(id) {
@@ -733,6 +819,7 @@
       document.getElementById('dashboardScreen').classList.remove('hidden');
       applyRoleAccess();
       renderNewsAdmin();
+      await loadGalleryAdmin();
       renderMenusAdmin();
       loadProfileForm();
       await renderAccountsSupabase();
@@ -792,6 +879,49 @@
     });
 
     document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.getElementById('galleryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const baseTitle = document.getElementById('galleryTitle').value.trim();
+      const album = document.getElementById('galleryAlbum').value.trim() || 'Umum';
+      const mediaType = document.getElementById('galleryType').value === 'video' ? 'video' : 'image';
+      const lines = document.getElementById('galleryDriveLinks').value
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const rows = lines.map((driveUrl, idx) => {
+        const driveId = extractDriveId(driveUrl);
+        if (!driveId) return null;
+        return {
+          title: baseTitle ? (lines.length > 1 ? `${baseTitle} (${idx + 1})` : baseTitle) : `Dokumentasi ${album} ${idx + 1}`,
+          album,
+          media_type: mediaType,
+          drive_url: driveUrl,
+          drive_id: driveId,
+          thumb_url: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`
+        };
+      }).filter(Boolean);
+
+      if (!rows.length) {
+        return showToast('Tidak ada link Google Drive yang valid.');
+      }
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.from('gallery_items').insert(rows).select();
+        if (error) return showToast(`Gagal simpan galeri: ${error.message}`);
+        const merged = [...(data || []), ...getGallery()];
+        localStorage.setItem('smpn2_gallery', JSON.stringify(merged));
+      } else {
+        const fallbackRows = rows.map((r, i) => ({ ...r, id: Date.now() + i }));
+        localStorage.setItem('smpn2_gallery', JSON.stringify([...fallbackRows, ...getGallery()]));
+      }
+
+      document.getElementById('galleryForm').reset();
+      document.getElementById('galleryAlbum').value = album;
+      renderGalleryAdmin();
+      showToast(`${rows.length} item galeri disimpan`);
+    });
 
     document.getElementById('newsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
