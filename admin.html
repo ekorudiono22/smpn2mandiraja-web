@@ -179,7 +179,7 @@
       <section id="tab-news" class="tab-panel space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold">Kelola Berita & Pengumuman</h2>
-          <p class="text-sm text-slate-500">Lihat, edit, tambah, atau hapus berita (mendukung YouTube, dokumen Google Drive, dan Canva).</p>
+          <p class="text-sm text-slate-500">Lihat, edit, tambah, atau hapus berita (mendukung YouTube, dokumen Google Drive, Canva, dan autolink URL di isi berita).</p>
         </div>
 
         <form id="newsForm" class="bg-white rounded-2xl border border-sky-100 p-6 grid sm:grid-cols-2 gap-4 shadow-sm">
@@ -189,7 +189,7 @@
           <input id="newsImage" type="text" placeholder="URL thumbnail / Supabase Storage / Google Drive" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200" />
           <input id="newsYoutube" type="text" placeholder="Link YouTube (opsional, cth: https://youtu.be/...)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
           <input id="newsEmbed" type="text" placeholder="Link/Iframe Dokumen Drive atau Canva (opsional)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
-          <textarea id="newsContent" rows="4" required placeholder="Isi berita..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
+          <textarea id="newsContent" rows="4" required placeholder="Isi berita (URL http/https otomatis jadi tautan)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
           <div class="sm:col-span-2 flex flex-wrap gap-2">
             <button id="newsSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
               Publikasikan Berita
@@ -451,6 +451,33 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function isSafeHttpUrl(url) {
+      if (!url) return false;
+      try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
+    function linkifyEscapedText(text = '') {
+      const escaped = escapeHtml(text);
+      return escaped.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        (rawUrl) => {
+          const cleanUrl = rawUrl.replace(/[.,!?;:]+$/, '');
+          const trailing = rawUrl.slice(cleanUrl.length);
+          const unescaped = cleanUrl
+            .replace(/&amp;/g, '&')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'");
+          if (!isSafeHttpUrl(unescaped)) return rawUrl;
+          return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="text-pastelBlue font-semibold underline hover:text-sky-700 break-all">${cleanUrl}</a>${trailing}`;
+        }
+      );
     }
 
     function showToast(msg) {
@@ -759,7 +786,7 @@
       document.getElementById('previewNewsMeta').textContent = `${item.category || 'Berita'} · ${item.date || ''}`;
       document.getElementById('previewNewsTitle').textContent = item.title;
       document.getElementById('previewNewsEmbeds').innerHTML = buildNewsEmbedsHtml(item);
-      document.getElementById('previewNewsContent').textContent = item.content;
+      document.getElementById('previewNewsContent').innerHTML = linkifyEscapedText(item.content);
       document.getElementById('newsPreviewModal').classList.remove('hidden');
     }
 
