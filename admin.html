@@ -33,14 +33,14 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-pastelInk text-white text-sm font-semibold shadow-lg max-w-md"></div>
 
   <!-- Modal Preview Berita -->
-  <div id="newsPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sky-100">
-      <img id="previewNewsImg" src="" alt="" class="hidden w-full h-56 object-cover" />
-      <div class="p-6 sm:p-8">
+  <div id="newsPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sky-100">
+      <img id="previewNewsImg" src="" alt="" class="hidden w-full h-auto max-h-[280px] sm:max-h-[400px] object-contain bg-pastelBg/60 border-b border-sky-100" />
+      <div class="p-5 sm:p-8">
         <div id="previewNewsMeta" class="text-xs font-bold text-pastelBlue uppercase mb-2"></div>
         <h3 id="previewNewsTitle" class="text-2xl font-extrabold text-pastelInk mb-4"></h3>
         <div id="previewNewsEmbeds" class="space-y-4 mb-6"></div>
-        <div id="previewNewsContent" class="text-slate-600 leading-relaxed mb-6"></div>
+        <div id="previewNewsContent" class="text-slate-600 leading-relaxed space-y-4 mb-6"></div>
         <div class="flex justify-end gap-2">
           <button type="button" id="previewEditBtn" class="px-4 py-2 rounded-xl bg-pastelSky text-pastelInk text-sm font-bold hover:bg-sky-200">
             Edit Berita
@@ -179,17 +179,34 @@
       <section id="tab-news" class="tab-panel space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold">Kelola Berita & Pengumuman</h2>
-          <p class="text-sm text-slate-500">Mendukung YouTube, dokumen Google Drive, Canva, autolink URL, dan tabel dengan format <code>[tabel]...[/tabel]</code>.</p>
+          <p class="text-sm text-slate-500">Mendukung YouTube, dokumen Google Drive, Canva, autolink URL, tabel <code>[tabel]...[/tabel]</code>, dan gambar di dalam isi berita.</p>
         </div>
 
         <form id="newsForm" class="bg-white rounded-2xl border border-sky-100 p-6 grid sm:grid-cols-2 gap-4 shadow-sm">
           <input id="newsEditId" type="hidden" />
           <input id="newsTitle" type="text" required placeholder="Judul berita..." class="px-4 py-2.5 rounded-xl border border-sky-200" />
           <input id="newsCategory" type="text" required placeholder="Kategori (Berita / Prestasi / Agenda)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
-          <input id="newsImage" type="text" placeholder="URL thumbnail / Supabase Storage / Google Drive" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200" />
+          <input id="newsImage" type="text" placeholder="URL banner / thumbnail (opsional, kosongkan jika tidak perlu)" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200" />
           <input id="newsYoutube" type="text" placeholder="Link YouTube (opsional, cth: https://youtu.be/...)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
           <input id="newsEmbed" type="text" placeholder="Link/Iframe Dokumen Drive atau Canva (opsional)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
-          <textarea id="newsContent" rows="5" required placeholder="Isi berita (URL http/https otomatis jadi tautan. Untuk tabel, gunakan [tabel] baris header | baris data [/tabel])..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-pastelSky/35 border border-sky-100">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-pastelInk">
+              <span>Sisipkan gambar ke isi:</span>
+              <select id="inlineImgSize" class="px-2.5 py-1.5 rounded-lg border border-sky-200 bg-white text-xs font-bold">
+                <option value="sedang">Sedang (HP penuh, Laptop sedang)</option>
+                <option value="penuh">Penuh (Lebar penuh)</option>
+                <option value="kecil">Kecil (HP penuh, Laptop kecil)</option>
+              </select>
+            </div>
+            <label class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-bold text-pastelBlue hover:bg-sky-50 cursor-pointer">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>Upload & Sisipkan Gambar</span>
+              <input id="inlineImgFile" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <textarea id="newsContent" rows="6" required placeholder="Isi berita (URL http/https otomatis jadi tautan. Tabel: [tabel] A | B [/tabel], Gambar: [gambar:sedang]URL[/gambar])..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
           <div class="sm:col-span-2 flex flex-wrap gap-2">
             <button id="newsSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
               Publikasikan Berita
@@ -480,43 +497,69 @@
       );
     }
 
+    function getInlineImageSizeClass(size = 'penuh') {
+      const s = String(size || '').toLowerCase();
+      if (s === 'kecil') return 'w-full sm:max-w-xs mx-auto';
+      if (s === 'sedang') return 'w-full sm:max-w-xl mx-auto';
+      return 'w-full';
+    }
+
     function formatRichContent(rawText = '') {
       const text = String(rawText ?? '');
-      const tableRegex = /\[tabel\]\s*([\s\S]*?)\s*\[\/tabel\]/gi;
+      const blockRegex = /\[(tabel|gambar(?::(kecil|sedang|penuh))?)\]\s*([\s\S]*?)\s*\[\/(tabel|gambar)\]/gi;
       let lastIndex = 0;
       let html = '';
       let match;
 
-      while ((match = tableRegex.exec(text)) !== null) {
+      while ((match = blockRegex.exec(text)) !== null) {
         if (match.index > lastIndex) {
           html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex, match.index))}</div>`;
         }
 
-        const rows = match[1]
-          .split(/\r?\n/)
-          .map((r) => r.trim())
-          .filter(Boolean)
-          .filter((r) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
+        const tagFull = match[1].toLowerCase();
+        const closeTag = match[4].toLowerCase();
+        const inner = match[3].trim();
 
-        if (rows.length) {
-          const parsedRows = rows.map((r) =>
-            r.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
-          );
-          const [header, ...body] = parsedRows;
+        if (closeTag === 'gambar') {
+          const sizeMatch = tagFull.match(/^gambar:(kecil|sedang|penuh)$/);
+          const size = sizeMatch ? sizeMatch[1] : 'penuh';
+          const imgUrl = resolveImageUrl(inner);
+          if (imgUrl && isSafeHttpUrl(imgUrl)) {
+            const sizeClass = getInlineImageSizeClass(size);
+            html += `
+              <figure class="my-4 ${sizeClass}">
+                <img src="${escapeHtml(imgUrl)}" alt="Gambar dalam berita" loading="lazy"
+                     class="w-full h-auto max-h-[320px] sm:max-h-[420px] object-contain rounded-2xl border border-sky-100 bg-slate-50" />
+              </figure>
+            `;
+          }
+        } else if (closeTag === 'tabel') {
+          const rows = inner
+            .split(/\r?\n/)
+            .map((r) => r.trim())
+            .filter(Boolean)
+            .filter((r) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
 
-          const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${
-            header.map((h) => `<th class="px-3 py-2 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
-          }</tr></thead>`;
+          if (rows.length) {
+            const parsedRows = rows.map((r) =>
+              r.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
+            );
+            const [header, ...body] = parsedRows;
 
-          const tbody = body.length
-            ? `<tbody>${
-                body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${
-                  cols.map((c) => `<td class="px-3 py-2 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
-                }</tr>`).join('')
-              }</tbody>`
-            : '';
+            const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${
+              header.map((h) => `<th class="px-3.5 py-2.5 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
+            }</tr></thead>`;
 
-          html += `<div class="my-4 overflow-x-auto rounded-xl border border-sky-200"><table class="w-full border-collapse">${thead}${tbody}</table></div>`;
+            const tbody = body.length
+              ? `<tbody>${
+                  body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${
+                    cols.map((c) => `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
+                  }</tr>`).join('')
+                }</tbody>`
+              : '';
+
+            html += `<div class="my-5 w-full overflow-x-auto rounded-xl border border-sky-200"><table class="w-full min-w-full table-auto border-collapse">${thead}${tbody}</table></div>`;
+          }
         }
 
         lastIndex = match.index + match[0].length;
@@ -554,8 +597,8 @@
     }
 
     function resolveImageUrl(url) {
-      if (!url) return '';
-      const trimmed = url.trim();
+      if (!url || !String(url).trim()) return '';
+      const trimmed = String(url).trim();
       const driveId = extractDriveId(trimmed);
       if (driveId && trimmed.includes('drive.google.com')) {
         return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
@@ -831,7 +874,7 @@
       const img = document.getElementById('previewNewsImg');
       const url = resolveImageUrl(item.image);
       if (url) { img.src = url; img.classList.remove('hidden'); }
-      else { img.classList.add('hidden'); }
+      else { img.classList.add('hidden'); img.removeAttribute('src'); }
       document.getElementById('previewNewsMeta').textContent = `${item.category || 'Berita'} · ${item.date || ''}`;
       document.getElementById('previewNewsTitle').textContent = item.title;
       document.getElementById('previewNewsEmbeds').innerHTML = buildNewsEmbedsHtml(item);
@@ -1161,6 +1204,22 @@
       currentSession = profile;
       await openDashboard();
     }
+
+    document.getElementById('inlineImgFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = await uploadAssetToBucket(file, 'news-inline');
+      e.target.value = '';
+      if (!url) return;
+      const size = document.getElementById('inlineImgSize').value || 'sedang';
+      const textarea = document.getElementById('newsContent');
+      const snippet = `\n[gambar:${size}]${url}[/gambar]\n`;
+      const start = textarea.selectionStart ?? textarea.value.length;
+      const end = textarea.selectionEnd ?? textarea.value.length;
+      textarea.value = textarea.value.slice(0, start) + snippet + textarea.value.slice(end);
+      textarea.focus();
+      showToast('Gambar diunggah & disisipkan ke isi berita');
+    });
 
     document.getElementById('profLogoFile').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];

@@ -96,17 +96,17 @@
   </header>
 
   <!-- Dynamic Page View -->
-  <section id="dynamicPageView" class="hidden min-h-[70vh] py-14 bg-pastelBg">
+  <section id="dynamicPageView" class="hidden min-h-[70vh] py-10 sm:py-14 bg-pastelBg">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <button type="button" onclick="showHome(event)" class="inline-flex items-center gap-2 text-sm font-semibold text-pastelBlue hover:underline mb-6">
         <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Beranda
       </button>
       <article class="bg-white rounded-3xl border border-sky-100 shadow-sm overflow-hidden">
-        <img id="dynPageImage" src="" alt="" class="hidden w-full h-64 sm:h-80 object-cover" />
-        <div class="p-6 sm:p-10">
+        <img id="dynPageImage" src="" alt="" class="hidden w-full h-auto max-h-[340px] sm:max-h-[460px] object-contain bg-pastelBg/60 border-b border-sky-100" />
+        <div class="p-5 sm:p-10">
           <div id="dynPageBreadcrumb" class="text-xs uppercase tracking-widest text-pastelBlue font-bold mb-2"></div>
-          <h1 id="dynPageTitle" class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk mb-6"></h1>
-          <div id="dynPageBody" class="max-w-none text-slate-700 leading-relaxed"></div>
+          <h1 id="dynPageTitle" class="font-serif text-2xl sm:text-4xl font-bold text-pastelInk mb-6"></h1>
+          <div id="dynPageBody" class="max-w-none text-slate-700 leading-relaxed space-y-4"></div>
         </div>
       </article>
     </div>
@@ -122,7 +122,7 @@
            class="absolute inset-0 w-full h-full object-cover opacity-40" />
       <div class="absolute inset-0 bg-gradient-to-t from-pastelBg via-white/75 to-pastelSky/60"></div>
 
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
         <div class="grid lg:grid-cols-12 gap-10 items-end">
           <div class="lg:col-span-8 space-y-6">
             <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-sky-200 text-xs font-bold tracking-wider uppercase text-pastelBlue">
@@ -342,14 +342,14 @@
   </footer>
 
   <!-- Modal Baca Berita -->
-  <div id="newsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="newsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sky-100">
-      <img id="modalNewsImg" src="" alt="" class="hidden w-full h-64 sm:h-80 object-cover" />
-      <div class="p-6 sm:p-10">
+      <img id="modalNewsImg" src="" alt="" class="hidden w-full h-auto max-h-[300px] sm:max-h-[420px] object-contain bg-pastelBg/60 border-b border-sky-100" />
+      <div class="p-5 sm:p-10">
         <div id="modalNewsMeta" class="text-xs font-bold text-pastelBlue uppercase mb-2"></div>
         <h3 id="modalNewsTitle" class="font-serif text-2xl sm:text-3xl font-bold text-pastelInk mb-4"></h3>
         <div id="modalNewsEmbeds" class="space-y-4 mb-6"></div>
-        <div id="modalNewsContent" class="text-slate-600 leading-relaxed mb-6"></div>
+        <div id="modalNewsContent" class="text-slate-600 leading-relaxed space-y-4 mb-6"></div>
         <button type="button" onclick="closeNewsModal()" class="px-5 py-2.5 rounded-xl bg-pastelBlue text-white text-sm font-semibold hover:bg-sky-700">
           Tutup
         </button>
@@ -504,47 +504,74 @@
     function summarizeNewsExcerpt(rawText = '') {
       return String(rawText ?? '')
         .replace(/\[tabel\]\s*[\s\S]*?\s*\[\/tabel\]/gi, ' [Tabel] ')
+        .replace(/\[gambar(?::(?:kecil|sedang|penuh))?\]\s*[\s\S]*?\s*\[\/gambar\]/gi, ' [Gambar] ')
         .replace(/\s+/g, ' ')
         .trim();
     }
 
+    function getInlineImageSizeClass(size = 'penuh') {
+      const s = String(size || '').toLowerCase();
+      if (s === 'kecil') return 'w-full sm:max-w-xs mx-auto';
+      if (s === 'sedang') return 'w-full sm:max-w-xl mx-auto';
+      return 'w-full';
+    }
+
     function formatRichContent(rawText = '') {
       const text = String(rawText ?? '');
-      const tableRegex = /\[tabel\]\s*([\s\S]*?)\s*\[\/tabel\]/gi;
+      const blockRegex = /\[(tabel|gambar(?::(kecil|sedang|penuh))?)\]\s*([\s\S]*?)\s*\[\/(tabel|gambar)\]/gi;
       let lastIndex = 0;
       let html = '';
       let match;
 
-      while ((match = tableRegex.exec(text)) !== null) {
+      while ((match = blockRegex.exec(text)) !== null) {
         if (match.index > lastIndex) {
           html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex, match.index))}</div>`;
         }
 
-        const rows = match[1]
-          .split(/\r?\n/)
-          .map((r) => r.trim())
-          .filter(Boolean)
-          .filter((r) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
+        const tagFull = match[1].toLowerCase();
+        const closeTag = match[4].toLowerCase();
+        const inner = match[3].trim();
 
-        if (rows.length) {
-          const parsedRows = rows.map((r) =>
-            r.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
-          );
-          const [header, ...body] = parsedRows;
+        if (closeTag === 'gambar') {
+          const sizeMatch = tagFull.match(/^gambar:(kecil|sedang|penuh)$/);
+          const size = sizeMatch ? sizeMatch[1] : 'penuh';
+          const imgUrl = resolveImageUrl(inner, '');
+          if (imgUrl && isSafeHttpUrl(imgUrl)) {
+            const sizeClass = getInlineImageSizeClass(size);
+            html += `
+              <figure class="my-4 ${sizeClass}">
+                <img src="${escapeHtml(imgUrl)}" alt="Gambar dalam berita" loading="lazy"
+                     class="w-full h-auto max-h-[340px] sm:max-h-[460px] object-contain rounded-2xl border border-sky-100 bg-slate-50" />
+              </figure>
+            `;
+          }
+        } else if (closeTag === 'tabel') {
+          const rows = inner
+            .split(/\r?\n/)
+            .map((r) => r.trim())
+            .filter(Boolean)
+            .filter((r) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
 
-          const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${
-            header.map((h) => `<th class="px-3.5 py-2.5 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
-          }</tr></thead>`;
+          if (rows.length) {
+            const parsedRows = rows.map((r) =>
+              r.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
+            );
+            const [header, ...body] = parsedRows;
 
-          const tbody = body.length
-            ? `<tbody>${
-                body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${
-                  cols.map((c) => `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
-                }</tr>`).join('')
-              }</tbody>`
-            : '';
+            const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${
+              header.map((h) => `<th class="px-3.5 py-2.5 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
+            }</tr></thead>`;
 
-          html += `<div class="my-5 w-full overflow-x-auto rounded-xl border border-sky-200"><table class="w-full min-w-full table-auto border-collapse">${thead}${tbody}</table></div>`;
+            const tbody = body.length
+              ? `<tbody>${
+                  body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${
+                    cols.map((c) => `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
+                  }</tr>`).join('')
+                }</tbody>`
+              : '';
+
+            html += `<div class="my-5 w-full overflow-x-auto rounded-xl border border-sky-200"><table class="w-full min-w-full table-auto border-collapse">${thead}${tbody}</table></div>`;
+          }
         }
 
         lastIndex = match.index + match[0].length;
@@ -637,7 +664,10 @@
         if (img.dataset.fallbackApplied) return;
         img.dataset.fallbackApplied = '1';
         if (fallback) img.src = fallback;
-        else img.classList.add('hidden');
+        else {
+          img.classList.add('hidden');
+          img.removeAttribute('src');
+        }
       };
     }
 
@@ -810,7 +840,7 @@
         const card = document.createElement('article');
         card.className = 'bg-white rounded-2xl border border-sky-100 overflow-hidden hover:shadow-md transition flex flex-col';
         card.innerHTML = `
-          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-48 object-cover" />` : ''}
+          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full aspect-[16/10] object-cover" />` : ''}
           <div class="p-6 flex-1 flex flex-col">
             <div class="text-xs font-bold text-pastelBlue uppercase mb-2">
               ${escapeHtml(item.category || 'Berita')} · ${escapeHtml(item.date || '')}${hasMedia ? ' · Media/Embed' : ''}
