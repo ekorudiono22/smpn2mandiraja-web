@@ -239,15 +239,20 @@
 
       <!-- TAB 2: MENU, DROPDOWN & HALAMAN -->
       <section id="tab-menus" class="tab-panel hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold">Menu, Dropdown & Halaman Baru</h2>
-          <p class="text-sm text-slate-500">Atur urutan, pindahkan dropdown, edit menu, atau buat halaman baru.</p>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold">Menu, Dropdown & Halaman Baru</h2>
+            <p class="text-sm text-slate-500">Menu bawaan otomatis dimuat agar bisa langsung diedit, ditambah, dihapus, atau diatur urutannya.</p>
+          </div>
+          <button type="button" onclick="resetMenusToDefault()" class="px-4 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-pastelInk text-xs font-bold shrink-0">
+            Reset Menu Bawaan
+          </button>
         </div>
 
         <form id="menuForm" class="bg-white rounded-2xl border border-sky-100 p-6 space-y-4 shadow-sm">
           <div class="grid sm:grid-cols-3 gap-4">
             <input id="menuLabel" type="text" required placeholder="Nama Menu (cth: Prestasi)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
-            <select id="menuParentId" class="px-4 py-2.5 rounded-xl border border-sky-200">
+            <select id="menuParentId" class="px-4 py-2.5 rounded-xl border border-sky-200 bg-white">
               <option value="">-- Jadikan Menu Utama --</option>
             </select>
             <input id="menuUrl" type="text" placeholder="Anchor / URL (opsional)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
@@ -360,6 +365,7 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_X3U-Zgs7GX-S0OQOF94xyw_16nKqA9r';
     const STORAGE_BUCKET = 'school-assets';
     const FALLBACK_LOGO = 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=160&q=80';
+    const FALLBACK_BANNER = 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=80';
 
     const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -380,11 +386,63 @@
       }
     ];
 
+    const DEFAULT_MENUS = [
+      { id: 'm-beranda', label: 'Beranda', url: '#beranda', pageSlug: '', children: [] },
+      {
+        id: 'm-profil', label: 'Profil', url: '#visi', pageSlug: '',
+        children: [
+          { id: 'c-sejarah', label: 'Sejarah Sekolah', url: '#halaman/sejarah-sekolah', pageSlug: 'sejarah-sekolah' },
+          { id: 'c-visimisi', label: 'Visi & Misi', url: '#visi', pageSlug: '' }
+        ]
+      },
+      {
+        id: 'm-akademik', label: 'Akademik', url: '#sorotan', pageSlug: '',
+        children: [
+          { id: 'c-kurikulum', label: 'Kurikulum Merdeka', url: '#halaman/kurikulum-merdeka', pageSlug: 'kurikulum-merdeka' },
+          { id: 'c-ekskul', label: 'Ekstrakurikuler', url: '#halaman/ekstrakurikuler', pageSlug: 'ekstrakurikuler' }
+        ]
+      },
+      { id: 'm-berita', label: 'Berita', url: '#berita', pageSlug: '', children: [] },
+      { id: 'm-galeri', label: 'Galeri', url: '#galeri', pageSlug: '', children: [] },
+      { id: 'm-ppdb', label: 'SPMB / PPDB', url: '#halaman/ppdb', pageSlug: 'ppdb', children: [] }
+    ];
+
+    const DEFAULT_PAGES = {
+      'sejarah-sekolah': {
+        title: 'Sejarah SMP Negeri 2 Mandiraja',
+        image: FALLBACK_BANNER,
+        content: 'SMP Negeri 2 Mandiraja hadir sebagai salah satu lembaga pendidikan menengah pertama negeri di Kabupaten Banjarnegara.'
+      },
+      'kurikulum-merdeka': {
+        title: 'Kurikulum Merdeka & Pembelajaran',
+        image: '',
+        content: 'Pembelajaran dirancang kontekstual melalui Projek Penguatan Profil Pelajar Pancasila (P5), literasi, dan numerasi.'
+      },
+      'ekstrakurikuler': {
+        title: 'Ekstrakurikuler Siswa',
+        image: '',
+        content: 'Tersedia Pramuka, PMR, Paskibra, Seni Tari, Paduan Suara, Futsal, Voli, serta KIR/Robotika.'
+      },
+      'ppdb': {
+        title: 'Informasi SPMB / PPDB',
+        image: '',
+        content: 'Informasi jalur pendaftaran, jadwal seleksi, berkas persyaratan, dan alur daftar ulang diumumkan melalui portal sekolah.'
+      }
+    };
+
     let currentSession = null;
     let editingMenuTarget = null;
     let previewingNewsId = null;
     let accountsCache = [];
     let isBootingAuth = false;
+
+    function cloneDefaultMenus() {
+      return JSON.parse(JSON.stringify(DEFAULT_MENUS));
+    }
+
+    function cloneDefaultPages() {
+      return JSON.parse(JSON.stringify(DEFAULT_PAGES));
+    }
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -519,6 +577,53 @@
         const { error: pageErr } = await supabaseClient.from('site_pages').upsert(entries);
         if (pageErr) showToast(`Gagal sinkron halaman: ${pageErr.message}`);
       }
+    }
+
+    async function ensureMenusSeeded() {
+      let menus = getMenus();
+      let pages = getPages();
+
+      if ((!menus.length || !Object.keys(pages).length) && supabaseClient) {
+        try {
+          const { data: menuRow } = await supabaseClient.from('site_menus').select('data').eq('id', 'main').maybeSingle();
+          if (!menus.length && Array.isArray(menuRow?.data) && menuRow.data.length) {
+            menus = menuRow.data;
+            localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+          }
+        } catch (_) {}
+
+        try {
+          const { data: pageRows } = await supabaseClient.from('site_pages').select('slug, data');
+          if (Array.isArray(pageRows) && pageRows.length) {
+            const merged = { ...cloneDefaultPages() };
+            pageRows.forEach((r) => { if (r.slug && r.data) merged[r.slug] = r.data; });
+            pages = merged;
+            localStorage.setItem('smpn2_pages', JSON.stringify(pages));
+          }
+        } catch (_) {}
+      }
+
+      if (!Object.keys(pages).length) {
+        pages = cloneDefaultPages();
+        localStorage.setItem('smpn2_pages', JSON.stringify(pages));
+      }
+
+      if (!menus.length) {
+        menus = cloneDefaultMenus();
+        localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+        await syncMenusAndPagesToSupabase(menus, pages);
+      }
+    }
+
+    async function resetMenusToDefault() {
+      const menus = cloneDefaultMenus();
+      const pages = { ...cloneDefaultPages(), ...getPages() };
+      localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+      localStorage.setItem('smpn2_pages', JSON.stringify(pages));
+      await syncMenusAndPagesToSupabase(menus, pages);
+      resetMenuForm();
+      renderMenusAdmin();
+      showToast('Menu dikembalikan ke struktur bawaan');
     }
 
     async function loadSessionProfile(authUser) {
@@ -776,7 +881,8 @@
       document.getElementById('menuLabel').value = target.label || '';
       document.getElementById('menuParentId').value = childIndex === null ? '' : main.id;
       document.getElementById('menuUrl').value = target.pageSlug ? '' : (target.url || '');
-      const page = target.pageSlug ? getPages()[target.pageSlug] : null;
+      const pages = { ...cloneDefaultPages(), ...getPages() };
+      const page = target.pageSlug ? pages[target.pageSlug] : null;
       document.getElementById('newPageTitle').value = page?.title || '';
       document.getElementById('newPageImage').value = page?.image || '';
       document.getElementById('newPageContent').value = page?.content || '';
@@ -952,6 +1058,7 @@
       applyRoleAccess();
       renderNewsAdmin();
       await loadGalleryAdmin();
+      await ensureMenusSeeded();
       renderMenusAdmin();
       loadProfileForm();
       await renderAccountsSupabase();
