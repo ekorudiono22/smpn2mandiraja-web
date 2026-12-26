@@ -53,6 +53,53 @@
     </div>
   </div>
 
+  <!-- Modal Edit Akun (Email & Password) -->
+  <div id="editAccountModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-sky-100 p-6 sm:p-7">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <div class="text-xs font-bold uppercase text-pastelBlue">Manajemen Akun</div>
+          <h3 class="text-xl font-extrabold text-pastelInk">Edit Akun</h3>
+        </div>
+        <button type="button" onclick="closeEditAccountModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="editAccountForm" class="space-y-4">
+        <input id="editAccId" type="hidden" />
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nama</label>
+          <input id="editAccName" type="text" required class="w-full px-4 py-2.5 rounded-xl border border-sky-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email</label>
+          <input id="editAccEmail" type="email" required class="w-full px-4 py-2.5 rounded-xl border border-sky-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Role</label>
+          <select id="editAccRole" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-white">
+            <option value="penulis">penulis</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password Baru (Opsional)</label>
+          <input id="editAccPassword" type="password" minlength="6" placeholder="Kosongkan jika tidak ingin mengganti password" class="w-full px-4 py-2.5 rounded-xl border border-sky-200" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditAccountModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white text-sm font-bold">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Login Screen -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-pastelSky/70 via-pastelBg to-pastelLavender/70">
     <div class="bg-white rounded-3xl border border-sky-100 shadow-sm max-w-md w-full p-8">
@@ -280,7 +327,7 @@
       <section id="tab-accounts" class="tab-panel hidden space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold">Kelola Akun & Password</h2>
-          <p class="text-sm text-slate-500">Ubah password akun aktif dan tambahkan akun Penulis Berita.</p>
+          <p class="text-sm text-slate-500">Ubah password akun aktif, edit email/password akun terdaftar, dan tambahkan akun Penulis Berita.</p>
         </div>
 
         <div class="grid lg:grid-cols-2 gap-6">
@@ -336,6 +383,7 @@
     let currentSession = null;
     let editingMenuTarget = null;
     let previewingNewsId = null;
+    let accountsCache = [];
     let isBootingAuth = false;
 
     function escapeHtml(value) {
@@ -824,19 +872,69 @@
         container.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(error.message)}</p>`;
         return;
       }
-      container.innerHTML = (data || []).map((u) => `
-        <div class="flex items-center justify-between py-2 border-b border-sky-50 last:border-0 text-sm">
-          <div>
-            <span class="font-bold">${escapeHtml(u.name || u.email)}</span> ·
-            <span class="text-slate-500">${escapeHtml(u.email)}</span>
-            <span class="ml-2 text-xs px-2 py-0.5 rounded bg-pastelSky">${escapeHtml(u.role)}</span>
+      accountsCache = Array.isArray(data) ? data : [];
+      container.innerHTML = accountsCache.map((u) => {
+        const roleLower = String(u.role || '').toLowerCase();
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 border-b border-sky-50 last:border-0 text-sm">
+            <div>
+              <span class="font-bold">${escapeHtml(u.name || u.email)}</span> ·
+              <span class="text-slate-500">${escapeHtml(u.email)}</span>
+              <span class="ml-2 text-xs px-2 py-0.5 rounded bg-pastelSky">${escapeHtml(u.role)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="openEditAccountModal('${escapeHtml(u.id)}')" class="text-xs font-bold text-amber-700 hover:underline">Edit</button>
+              ${roleLower !== 'admin'
+                ? `<button type="button" onclick="deleteSupabaseUser('${escapeHtml(u.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>`
+                : ''}
+            </div>
           </div>
-          ${String(u.role || '').toLowerCase() !== 'admin'
-            ? `<button type="button" onclick="deleteSupabaseUser('${escapeHtml(u.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>`
-            : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
+
+    function openEditAccountModal(userId) {
+      const acc = accountsCache.find((u) => String(u.id) === String(userId));
+      if (!acc) return;
+      document.getElementById('editAccId').value = acc.id;
+      document.getElementById('editAccName').value = acc.name || '';
+      document.getElementById('editAccEmail').value = acc.email || '';
+      document.getElementById('editAccRole').value = String(acc.role || 'penulis').toLowerCase() === 'admin' ? 'admin' : 'penulis';
+      document.getElementById('editAccPassword').value = '';
+      document.getElementById('editAccountModal').classList.remove('hidden');
+      initIcons();
+    }
+
+    function closeEditAccountModal() {
+      document.getElementById('editAccountModal').classList.add('hidden');
+      document.getElementById('editAccountForm').reset();
+    }
+
+    document.getElementById('editAccountForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userId = document.getElementById('editAccId').value;
+      const name = document.getElementById('editAccName').value.trim();
+      const email = document.getElementById('editAccEmail').value.trim();
+      const role = document.getElementById('editAccRole').value;
+      const password = document.getElementById('editAccPassword').value;
+
+      const payload = { action: 'update', userId, name, email, role };
+      if (password) payload.password = password;
+
+      try {
+        await invokeManageWriters(payload);
+        closeEditAccountModal();
+        await renderAccountsSupabase();
+        if (currentSession && String(currentSession.id) === String(userId)) {
+          currentSession = { ...currentSession, name, email, role };
+          applyRoleAccess();
+          switchTab('accounts');
+        }
+        showToast(password ? 'Akun & password diperbarui' : 'Profil/email akun diperbarui');
+      } catch (err) {
+        showToast(err.message || 'Gagal memperbarui akun');
+      }
+    });
 
     async function deleteSupabaseUser(userId) {
       try {
