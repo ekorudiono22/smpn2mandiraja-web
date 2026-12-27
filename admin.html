@@ -53,7 +53,7 @@
     </div>
   </div>
 
-  <!-- Modal Edit Akun (Email & Password) -->
+  <!-- Modal Edit Akun -->
   <div id="editAccountModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-sky-100 p-6 sm:p-7">
       <div class="flex items-center justify-between mb-4">
@@ -149,11 +149,14 @@
           <button data-tab="news" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-pastelBlue text-white text-left">
             <i data-lucide="newspaper" class="w-4 h-4"></i> Kelola Berita
           </button>
+          <button data-tab="pages" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i> Halaman & Tautan Menu
+          </button>
           <button data-tab="gallery" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
             <i data-lucide="images" class="w-4 h-4"></i> Galeri Drive
           </button>
           <button data-tab="menus" class="tab-btn admin-only w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
-            <i data-lucide="menu" class="w-4 h-4"></i> Menu, Dropdown & Halaman
+            <i data-lucide="menu" class="w-4 h-4"></i> Menu & Dropdown
           </button>
           <button data-tab="profile" class="tab-btn admin-only w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-white/70 text-left">
             <i data-lucide="image" class="w-4 h-4"></i> Profil, Kontak & Medsos
@@ -220,6 +223,62 @@
         <div id="newsList" class="space-y-3"></div>
       </section>
 
+      <!-- TAB HALAMAN & TAUTAN MENU (ADMIN & PENULIS) -->
+      <section id="tab-pages" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold">Halaman & Tautan ke Menu / Sub-Menu</h2>
+          <p class="text-sm text-slate-500">Buat atau edit halaman baru, lalu tautkan ke satu atau beberapa menu/sub-menu yang sudah ada. Jika sebuah menu/sub-menu punya lebih dari 1 halaman, pengunjung akan melihat kartu pilihan halaman.</p>
+        </div>
+
+        <form id="pageForm" class="bg-white rounded-2xl border border-sky-100 p-6 space-y-4 shadow-sm">
+          <input id="pageEditSlug" type="hidden" />
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input id="pageTitleInput" type="text" required placeholder="Judul Halaman (cth: Dokumentasi HUT RI 2026)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+            <input id="pageSlugInput" type="text" placeholder="Slug (opsional, otomatis dari judul)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+          </div>
+          <input id="pageBannerInput" type="text" placeholder="URL Banner Halaman (opsional)" class="w-full px-4 py-2.5 rounded-xl border border-sky-200" />
+
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-pastelSky/35 border border-sky-100">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-pastelInk">
+              <span>Ukuran gambar di halaman:</span>
+              <select id="pageHubImgSize" class="px-2.5 py-1.5 rounded-lg border border-sky-200 bg-white text-xs font-bold">
+                <option value="sedang">Sedang</option>
+                <option value="penuh">Penuh</option>
+                <option value="kecil">Kecil</option>
+              </select>
+            </div>
+            <label class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-bold text-pastelBlue hover:bg-sky-50 cursor-pointer">
+              <i data-lucide="images" class="w-4 h-4"></i>
+              <span>Upload Gambar (Bisa Banyak)</span>
+              <input id="pageHubImgFile" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+
+          <textarea id="pageContentInput" rows="6" required placeholder="Isi lengkap halaman (mendukung [gambar:sedang]URL[/gambar], [tabel]...[/tabel], dan autolink URL)..." class="w-full px-4 py-2.5 rounded-xl border border-sky-200"></textarea>
+
+          <div class="p-4 rounded-xl bg-pastelLavender/35 border border-violet-100 space-y-2">
+            <div class="text-xs font-bold uppercase text-indigo-900">Tautkan ke Menu atau Sub-Menu yang Sudah Ada</div>
+            <div id="pageMenuTargets" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-sm"></div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs font-semibold text-pastelInk cursor-pointer">
+            <input id="pageHubPublishCards" type="checkbox" class="rounded border-sky-300 text-pastelBlue focus:ring-pastelBlue" />
+            <span>Tampilkan gambar isi halaman ini sebagai kartu berita di beranda</span>
+          </label>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="pageSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
+              Simpan Halaman & Tautan
+            </button>
+            <button id="pageCancelBtn" type="button" onclick="resetPageForm()" class="hidden px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+              Batal Edit
+            </button>
+          </div>
+        </form>
+
+        <div id="pagesAdminList" class="space-y-3"></div>
+      </section>
+
       <!-- TAB GALERI GOOGLE DRIVE -->
       <section id="tab-gallery" class="tab-panel hidden space-y-6">
         <div>
@@ -254,12 +313,12 @@
         <div id="galleryAdminList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- TAB 2: MENU, DROPDOWN & HALAMAN -->
+      <!-- TAB 2: MENU & DROPDOWN -->
       <section id="tab-menus" class="tab-panel hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold">Menu, Dropdown & Halaman Baru</h2>
-            <p class="text-sm text-slate-500">Edit isi halaman, upload beberapa gambar sekaligus, dan tampilkan sebagai kartu berita di beranda.</p>
+            <h2 class="text-2xl font-extrabold">Menu & Dropdown</h2>
+            <p class="text-sm text-slate-500">Tambah, edit, hapus, atau atur urutan menu utama dan sub-menu.</p>
           </div>
           <button type="button" onclick="resetMenusToDefault()" class="px-4 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-pastelInk text-xs font-bold shrink-0">
             Reset Menu Bawaan
@@ -268,45 +327,16 @@
 
         <form id="menuForm" class="bg-white rounded-2xl border border-sky-100 p-6 space-y-4 shadow-sm">
           <div class="grid sm:grid-cols-3 gap-4">
-            <input id="menuLabel" type="text" required placeholder="Nama Menu (cth: Prestasi)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
+            <input id="menuLabel" type="text" required placeholder="Nama Menu (cth: Arsip Kegiatan)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
             <select id="menuParentId" class="px-4 py-2.5 rounded-xl border border-sky-200 bg-white">
               <option value="">-- Jadikan Menu Utama --</option>
             </select>
             <input id="menuUrl" type="text" placeholder="Anchor / URL (opsional)" class="px-4 py-2.5 rounded-xl border border-sky-200" />
           </div>
 
-          <div class="p-4 rounded-xl bg-pastelSky/35 border border-sky-100 space-y-3">
-            <div class="text-xs font-bold uppercase text-pastelBlue">Halaman Terhubung (Opsional)</div>
-            <input id="newPageTitle" type="text" placeholder="Judul Halaman" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-white" />
-            <input id="newPageImage" type="text" placeholder="URL Gambar Banner Halaman" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-white" />
-
-            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white/80 border border-sky-100">
-              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-pastelInk">
-                <span>Ukuran gambar di halaman:</span>
-                <select id="pageInlineImgSize" class="px-2.5 py-1 rounded-lg border border-sky-200 bg-white text-xs font-bold">
-                  <option value="sedang">Sedang</option>
-                  <option value="penuh">Penuh</option>
-                  <option value="kecil">Kecil</option>
-                </select>
-              </div>
-              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-pastelSky/60 border border-sky-200 text-xs font-bold text-pastelInk hover:bg-sky-100 cursor-pointer">
-                <i data-lucide="images" class="w-4 h-4 text-pastelBlue"></i>
-                <span>Upload Gambar ke Halaman (Bisa Banyak)</span>
-                <input id="pageInlineImgFile" type="file" accept="image/*" multiple class="hidden" />
-              </label>
-            </div>
-
-            <textarea id="newPageContent" rows="6" placeholder="Isi lengkap halaman (bisa berisi beberapa tag [gambar:sedang]URL[/gambar] dan [tabel]...[/tabel])..." class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-white"></textarea>
-
-            <label class="flex items-center gap-2 text-xs font-semibold text-pastelInk cursor-pointer pt-1">
-              <input id="pagePublishCards" type="checkbox" class="rounded border-sky-300 text-pastelBlue focus:ring-pastelBlue" />
-              <span>Tampilkan gambar isi halaman ini sebagai kartu berita di beranda</span>
-            </label>
-          </div>
-
           <div class="flex flex-wrap gap-2">
             <button id="menuSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-pastelBlue hover:bg-sky-700 text-white font-bold text-sm">
-              Simpan Menu & Halaman
+              Simpan Menu
             </button>
             <button id="menuCancelEditBtn" type="button" onclick="resetMenuForm()" class="hidden px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
               Batal Edit
@@ -426,24 +456,24 @@
     ];
 
     const DEFAULT_MENUS = [
-      { id: 'm-beranda', label: 'Beranda', url: '#beranda', pageSlug: '', children: [] },
+      { id: 'm-beranda', label: 'Beranda', url: '#beranda', pageSlug: '', collectionSlugs: [], children: [] },
       {
-        id: 'm-profil', label: 'Profil', url: '#visi', pageSlug: '',
+        id: 'm-profil', label: 'Profil', url: '#visi', pageSlug: '', collectionSlugs: [],
         children: [
-          { id: 'c-sejarah', label: 'Sejarah Sekolah', url: '#halaman/sejarah-sekolah', pageSlug: 'sejarah-sekolah' },
-          { id: 'c-visimisi', label: 'Visi & Misi', url: '#visi', pageSlug: '' }
+          { id: 'c-sejarah', label: 'Sejarah Sekolah', url: '#halaman/sejarah-sekolah', pageSlug: 'sejarah-sekolah', collectionSlugs: [] },
+          { id: 'c-visimisi', label: 'Visi & Misi', url: '#visi', pageSlug: '', collectionSlugs: [] }
         ]
       },
       {
-        id: 'm-akademik', label: 'Akademik', url: '#sorotan', pageSlug: '',
+        id: 'm-akademik', label: 'Akademik', url: '#sorotan', pageSlug: '', collectionSlugs: [],
         children: [
-          { id: 'c-kurikulum', label: 'Kurikulum Merdeka', url: '#halaman/kurikulum-merdeka', pageSlug: 'kurikulum-merdeka' },
-          { id: 'c-ekskul', label: 'Ekstrakurikuler', url: '#halaman/ekstrakurikuler', pageSlug: 'ekstrakurikuler' }
+          { id: 'c-kurikulum', label: 'Kurikulum Merdeka', url: '#halaman/kurikulum-merdeka', pageSlug: 'kurikulum-merdeka', collectionSlugs: [] },
+          { id: 'c-ekskul', label: 'Ekstrakurikuler', url: '#halaman/ekstrakurikuler', pageSlug: 'ekstrakurikuler', collectionSlugs: [] }
         ]
       },
-      { id: 'm-berita', label: 'Berita', url: '#berita', pageSlug: '', children: [] },
-      { id: 'm-galeri', label: 'Galeri', url: '#galeri', pageSlug: '', children: [] },
-      { id: 'm-ppdb', label: 'SPMB / PPDB', url: '#halaman/ppdb', pageSlug: 'ppdb', children: [] }
+      { id: 'm-berita', label: 'Berita', url: '#berita', pageSlug: '', collectionSlugs: [], children: [] },
+      { id: 'm-galeri', label: 'Galeri', url: '#galeri', pageSlug: '', collectionSlugs: [], children: [] },
+      { id: 'm-ppdb', label: 'SPMB / PPDB', url: '#halaman/ppdb', pageSlug: 'ppdb', collectionSlugs: [], children: [] }
     ];
 
     const DEFAULT_PAGES = {
@@ -475,21 +505,13 @@
     let accountsCache = [];
     let isBootingAuth = false;
 
-    function cloneDefaultMenus() {
-      return JSON.parse(JSON.stringify(DEFAULT_MENUS));
-    }
-
-    function cloneDefaultPages() {
-      return JSON.parse(JSON.stringify(DEFAULT_PAGES));
-    }
+    function cloneDefaultMenus() { return JSON.parse(JSON.stringify(DEFAULT_MENUS)); }
+    function cloneDefaultPages() { return JSON.parse(JSON.stringify(DEFAULT_PAGES)); }
 
     function escapeHtml(value) {
       return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function isSafeHttpUrl(url) {
@@ -497,26 +519,18 @@
       try {
         const parsed = new URL(url.trim());
         return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-      } catch {
-        return false;
-      }
+      } catch { return false; }
     }
 
     function linkifyEscapedText(text = '') {
       const escaped = escapeHtml(text);
-      return escaped.replace(
-        /(https?:\/\/[^\s<]+)/g,
-        (rawUrl) => {
-          const cleanUrl = rawUrl.replace(/[.,!?;:]+$/, '');
-          const trailing = rawUrl.slice(cleanUrl.length);
-          const unescaped = cleanUrl
-            .replace(/&amp;/g, '&')
-            .replace(/&quot;/g, '"')
-            .replace(/&#39;/g, "'");
-          if (!isSafeHttpUrl(unescaped)) return rawUrl;
-          return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="text-pastelBlue font-semibold underline hover:text-sky-700 break-all">${cleanUrl}</a>${trailing}`;
-        }
-      );
+      return escaped.replace(/(https?:\/\/[^\s<]+)/g, (rawUrl) => {
+        const cleanUrl = rawUrl.replace(/[.,!?;:]+$/, '');
+        const trailing = rawUrl.slice(cleanUrl.length);
+        const unescaped = cleanUrl.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+        if (!isSafeHttpUrl(unescaped)) return rawUrl;
+        return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="text-pastelBlue font-semibold underline hover:text-sky-700 break-all">${cleanUrl}</a>${trailing}`;
+      });
     }
 
     function getInlineImageSizeClass(size = 'penuh') {
@@ -529,68 +543,33 @@
     function formatRichContent(rawText = '') {
       const text = String(rawText ?? '');
       const blockRegex = /\[(tabel|gambar(?::(kecil|sedang|penuh))?)\]\s*([\s\S]*?)\s*\[\/(tabel|gambar)\]/gi;
-      let lastIndex = 0;
-      let html = '';
-      let match;
-
+      let lastIndex = 0, html = '', match;
       while ((match = blockRegex.exec(text)) !== null) {
         if (match.index > lastIndex) {
           html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex, match.index))}</div>`;
         }
-
         const tagFull = match[1].toLowerCase();
         const closeTag = match[4].toLowerCase();
         const inner = match[3].trim();
-
         if (closeTag === 'gambar') {
           const sizeMatch = tagFull.match(/^gambar:(kecil|sedang|penuh)$/);
-          const size = sizeMatch ? sizeMatch[1] : 'penuh';
           const imgUrl = resolveImageUrl(inner);
           if (imgUrl && isSafeHttpUrl(imgUrl)) {
-            const sizeClass = getInlineImageSizeClass(size);
-            html += `
-              <figure class="my-4 ${sizeClass}">
-                <img src="${escapeHtml(imgUrl)}" alt="Gambar dalam berita" loading="lazy"
-                     class="w-full h-auto max-h-[320px] sm:max-h-[420px] object-contain rounded-2xl border border-sky-100 bg-slate-50" />
-              </figure>
-            `;
+            html += `<figure class="my-4 ${getInlineImageSizeClass(sizeMatch ? sizeMatch[1] : 'penuh')}"><img src="${escapeHtml(imgUrl)}" alt="Gambar" loading="lazy" class="w-full h-auto max-h-[320px] sm:max-h-[420px] object-contain rounded-2xl border border-sky-100 bg-slate-50" /></figure>`;
           }
         } else if (closeTag === 'tabel') {
-          const rows = inner
-            .split(/\r?\n/)
-            .map((r) => r.trim())
-            .filter(Boolean)
-            .filter((r) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
-
+          const rows = inner.split(/\r?\n/).map((r) => r.trim()).filter(Boolean).filter((r) => !/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(r));
           if (rows.length) {
-            const parsedRows = rows.map((r) =>
-              r.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim())
-            );
-            const [header, ...body] = parsedRows;
-
-            const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${
-              header.map((h) => `<th class="px-3.5 py-2.5 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')
-            }</tr></thead>`;
-
-            const tbody = body.length
-              ? `<tbody>${
-                  body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${
-                    cols.map((c) => `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')
-                  }</tr>`).join('')
-                }</tbody>`
-              : '';
-
+            const parsed = rows.map((r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+            const [header, ...body] = parsed;
+            const thead = `<thead><tr class="bg-pastelSky/70 text-pastelInk">${header.map((h) => `<th class="px-3.5 py-2.5 text-left text-xs font-bold border border-sky-200 whitespace-nowrap">${linkifyEscapedText(h)}</th>`).join('')}</tr></thead>`;
+            const tbody = body.length ? `<tbody>${body.map((cols) => `<tr class="odd:bg-white even:bg-pastelBg/60">${cols.map((c) => `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 border border-sky-100 align-top">${linkifyEscapedText(c)}</td>`).join('')}</tr>`).join('')}</tbody>` : '';
             html += `<div class="my-5 w-full overflow-x-auto rounded-xl border border-sky-200"><table class="w-full min-w-full table-auto border-collapse">${thead}${tbody}</table></div>`;
           }
         }
-
         lastIndex = match.index + match[0].length;
       }
-
-      if (lastIndex < text.length) {
-        html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex))}</div>`;
-      }
-
+      if (lastIndex < text.length) html += `<div class="whitespace-pre-line">${linkifyEscapedText(text.slice(lastIndex))}</div>`;
       return html;
     }
 
@@ -602,13 +581,8 @@
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
     }
 
-    function initIcons() {
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-    }
-
-    function slugify(text) {
-      return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    }
+    function initIcons() { if (typeof lucide !== 'undefined') lucide.createIcons(); }
+    function slugify(text) { return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
     function extractDriveId(input = '') {
       const trimmed = String(input || '').trim();
@@ -622,9 +596,7 @@
       if (!url || !String(url).trim()) return '';
       const trimmed = String(url).trim();
       const driveId = extractDriveId(trimmed);
-      if (driveId && trimmed.includes('drive.google.com')) {
-        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
-      }
+      if (driveId && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
       return trimmed;
     }
 
@@ -639,10 +611,7 @@
       const trimmed = rawUrl.trim();
       const iframeMatch = trimmed.match(/src=["']([^"']+)["']/i);
       const url = iframeMatch ? iframeMatch[1] : trimmed;
-      if (url.includes('canva.com/design/')) {
-        const clean = url.split('?')[0].replace(/\/(edit|view)(\/.*)?$/, '');
-        return `${clean}/view?embed`;
-      }
+      if (url.includes('canva.com/design/')) return `${url.split('?')[0].replace(/\/(edit|view)(\/.*)?$/, '')}/view?embed`;
       const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
       const docsMatch = url.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/);
@@ -653,9 +622,7 @@
     function buildNewsEmbedsHtml(item) {
       const parts = [];
       const ytId = extractYouTubeId(item.youtube_url || item.youtubeUrl || '');
-      if (ytId) {
-        parts.push(`<div class="rounded-2xl overflow-hidden border border-sky-100 bg-slate-950 aspect-video"><iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(ytId)}" class="w-full h-full" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
-      }
+      if (ytId) parts.push(`<div class="rounded-2xl overflow-hidden border border-sky-100 bg-slate-950 aspect-video"><iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(ytId)}" class="w-full h-full" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
       const embedUrl = toEmbedUrl(item.embed_url || item.embedUrl || '');
       if (embedUrl) {
         const isCanva = embedUrl.includes('canva.com');
@@ -694,59 +661,44 @@
     function getProfile() { return JSON.parse(localStorage.getItem('smpn2_profile') || '{}'); }
     function getGallery() { return JSON.parse(localStorage.getItem('smpn2_gallery') || '[]'); }
 
+    function getMenuAssignedSlugs(menuItem) {
+      const set = new Set(Array.isArray(menuItem?.collectionSlugs) ? menuItem.collectionSlugs : []);
+      if (menuItem?.pageSlug) set.add(menuItem.pageSlug);
+      return [...set];
+    }
+
     function extractPageImages(pageSlug, page) {
       const urls = [];
       const pushUnique = (raw) => {
         const resolved = resolveImageUrl(String(raw || '').trim());
-        if (resolved && isSafeHttpUrl(resolved) && !urls.includes(resolved)) {
-          urls.push(resolved);
-        }
+        if (resolved && isSafeHttpUrl(resolved) && !urls.includes(resolved)) urls.push(resolved);
       };
-
       const content = String(page?.content || '');
       const imgTagRegex = /\[gambar(?::(?:kecil|sedang|penuh))?\]\s*([\s\S]*?)\s*\[\/gambar\]/gi;
       let match;
-      while ((match = imgTagRegex.exec(content)) !== null) {
-        pushUnique(match[1]);
-      }
-
-      if (!urls.length && page?.image) {
-        pushUnique(page.image);
-      }
+      while ((match = imgTagRegex.exec(content)) !== null) pushUnique(match[1]);
+      if (!urls.length && page?.image) pushUnique(page.image);
       return urls;
     }
 
     function makePageNewsId(slug, index) {
       let hash = 0;
       const key = `${slug}:${index}`;
-      for (let i = 0; i < key.length; i++) {
-        hash = ((hash << 5) - hash + key.charCodeAt(i)) | 0;
-      }
+      for (let i = 0; i < key.length; i++) hash = ((hash << 5) - hash + key.charCodeAt(i)) | 0;
       return 900000000 + Math.abs(hash);
     }
 
     async function syncPageImagesToNews(slug, page, enabled) {
       const currentNews = getNews().filter((n) => n.source_page_slug !== slug);
-
-      if (supabaseClient) {
-        await supabaseClient.from('news').delete().eq('source_page_slug', slug);
-      }
-
+      if (supabaseClient) await supabaseClient.from('news').delete().eq('source_page_slug', slug);
       if (!enabled) {
         localStorage.setItem('smpn2_news', JSON.stringify(currentNews));
         renderNewsAdmin();
         return;
       }
-
       const images = extractPageImages(slug, page);
-      const cleanText = String(page?.content || '')
-        .replace(/\[gambar(?::(?:kecil|sedang|penuh))?\]\s*[\s\S]*?\s*\[\/gambar\]/gi, '')
-        .trim();
-
-      const dateLabel = new Date().toLocaleDateString('id-ID', {
-        day: '2-digit', month: 'short', year: 'numeric'
-      });
-
+      const cleanText = String(page?.content || '').replace(/\[gambar(?::(?:kecil|sedang|penuh))?\]\s*[\s\S]*?\s*\[\/gambar\]/gi, '').trim();
+      const dateLabel = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
       const generatedCards = images.map((imgUrl, idx) => ({
         id: makePageNewsId(slug, idx),
         title: images.length > 1 ? `${page.title || slug} (${idx + 1})` : (page.title || slug),
@@ -758,23 +710,19 @@
         content: cleanText || `Dokumentasi dari halaman ${page.title || slug}.`,
         source_page_slug: slug
       }));
-
       if (generatedCards.length && supabaseClient) {
         const { error } = await supabaseClient.from('news').upsert(generatedCards);
         if (error) showToast(`Gagal sinkron kartu berita: ${error.message}`);
       }
-
-      const mergedNews = [...generatedCards, ...currentNews];
-      localStorage.setItem('smpn2_news', JSON.stringify(mergedNews));
+      localStorage.setItem('smpn2_news', JSON.stringify([...generatedCards, ...currentNews]));
       renderNewsAdmin();
     }
 
     function applyLoginBranding(profile) {
       const logoEl = document.getElementById('loginLogo');
       const nameEl = document.getElementById('loginSchoolName');
-      const resolvedLogo = resolveImageUrl(profile?.logoUrl) || FALLBACK_LOGO;
       logoEl.onerror = () => { logoEl.src = FALLBACK_LOGO; };
-      logoEl.src = resolvedLogo;
+      logoEl.src = resolveImageUrl(profile?.logoUrl) || FALLBACK_LOGO;
       if (profile?.name) nameEl.textContent = profile.name;
     }
 
@@ -805,7 +753,6 @@
     async function ensureMenusSeeded() {
       let menus = getMenus();
       let pages = getPages();
-
       if ((!menus.length || !Object.keys(pages).length) && supabaseClient) {
         try {
           const { data: menuRow } = await supabaseClient.from('site_menus').select('data').eq('id', 'main').maybeSingle();
@@ -814,7 +761,6 @@
             localStorage.setItem('smpn2_menus', JSON.stringify(menus));
           }
         } catch (_) {}
-
         try {
           const { data: pageRows } = await supabaseClient.from('site_pages').select('slug, data');
           if (Array.isArray(pageRows) && pageRows.length) {
@@ -825,12 +771,10 @@
           }
         } catch (_) {}
       }
-
       if (!Object.keys(pages).length) {
         pages = cloneDefaultPages();
         localStorage.setItem('smpn2_pages', JSON.stringify(pages));
       }
-
       if (!menus.length) {
         menus = cloneDefaultMenus();
         localStorage.setItem('smpn2_menus', JSON.stringify(menus));
@@ -846,16 +790,13 @@
       await syncMenusAndPagesToSupabase(menus, pages);
       resetMenuForm();
       renderMenusAdmin();
+      renderPageMenuTargets();
       showToast('Menu dikembalikan ke struktur bawaan');
     }
 
     async function loadSessionProfile(authUser) {
       if (!supabaseClient) return null;
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('id, email, name, role')
-        .eq('id', authUser.id)
-        .maybeSingle();
+      const { data, error } = await supabaseClient.from('profiles').select('id, email, name, role').eq('id', authUser.id).maybeSingle();
       if (error) { showToast(`Gagal memuat profil: ${error.message}`); return null; }
       if (!data) { showToast('Profil user belum ada di tabel profiles.'); return null; }
       return { ...data, role: String(data.role || '').trim().toLowerCase() };
@@ -878,7 +819,105 @@
         b.classList.toggle('bg-pastelBlue', active);
         b.classList.toggle('text-white', active);
       });
+      if (tabName === 'pages') { renderPageMenuTargets(); renderPagesAdmin(); }
       initIcons();
+    }
+
+    function renderPageMenuTargets(selectedSlug = '') {
+      const menus = getMenus();
+      const targetEl = document.getElementById('pageMenuTargets');
+      const items = [];
+      menus.forEach((m) => {
+        items.push({ id: m.id, label: m.label, slugs: getMenuAssignedSlugs(m) });
+        (m.children || []).forEach((c) => {
+          items.push({ id: c.id, label: `${m.label} → ${c.label}`, slugs: getMenuAssignedSlugs(c) });
+        });
+      });
+      targetEl.innerHTML = items.map((it) => {
+        const checked = selectedSlug && it.slugs.includes(selectedSlug) ? 'checked' : '';
+        return `<label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-violet-200/80 cursor-pointer"><input type="checkbox" class="page-menu-cb rounded border-violet-300" value="${escapeHtml(it.id)}" ${checked} /><span class="truncate">${escapeHtml(it.label)}</span></label>`;
+      }).join('') || '<p class="text-xs text-slate-500">Belum ada menu.</p>';
+    }
+
+    function renderPagesAdmin() {
+      const pages = { ...cloneDefaultPages(), ...getPages() };
+      const menus = getMenus();
+      const listEl = document.getElementById('pagesAdminList');
+      const entries = Object.entries(pages);
+      if (!entries.length) {
+        listEl.innerHTML = '<p class="text-sm text-slate-500">Belum ada halaman.</p>';
+        return;
+      }
+      listEl.innerHTML = entries.map(([slug, page]) => {
+        const linkedLabels = [];
+        menus.forEach((m) => {
+          if (getMenuAssignedSlugs(m).includes(slug)) linkedLabels.push(m.label);
+          (m.children || []).forEach((c) => { if (getMenuAssignedSlugs(c).includes(slug)) linkedLabels.push(`${m.label} → ${c.label}`); });
+        });
+        return `
+          <div class="bg-white rounded-xl border border-sky-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-pastelBlue">slug: ${escapeHtml(slug)}</div>
+              <div class="font-bold text-pastelInk">${escapeHtml(page.title || slug)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">Tertaut ke: ${linkedLabels.length ? escapeHtml(linkedLabels.join(', ')) : 'Belum ditautkan'}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="startEditPage('${escapeHtml(slug)}')" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100">Edit & Tautkan</button>
+              <button type="button" onclick="deletePage('${escapeHtml(slug)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startEditPage(slug) {
+      const pages = { ...cloneDefaultPages(), ...getPages() };
+      const page = pages[slug];
+      if (!page) return;
+      document.getElementById('pageEditSlug').value = slug;
+      document.getElementById('pageSlugInput').value = slug;
+      document.getElementById('pageTitleInput').value = page.title || '';
+      document.getElementById('pageBannerInput').value = page.image || '';
+      document.getElementById('pageContentInput').value = page.content || '';
+      document.getElementById('pageHubPublishCards').checked = getNews().some((n) => n.source_page_slug === slug);
+      renderPageMenuTargets(slug);
+      document.getElementById('pageSubmitBtn').textContent = 'Simpan Perubahan Halaman';
+      document.getElementById('pageCancelBtn').classList.remove('hidden');
+      document.getElementById('pageForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetPageForm() {
+      document.getElementById('pageEditSlug').value = '';
+      document.getElementById('pageForm').reset();
+      document.getElementById('pageHubPublishCards').checked = false;
+      document.getElementById('pageSubmitBtn').textContent = 'Simpan Halaman & Tautan';
+      document.getElementById('pageCancelBtn').classList.add('hidden');
+      renderPageMenuTargets('');
+    }
+
+    async function deletePage(slug) {
+      const pages = getPages();
+      delete pages[slug];
+      localStorage.setItem('smpn2_pages', JSON.stringify(pages));
+      const menus = getMenus().map((m) => ({
+        ...m,
+        pageSlug: m.pageSlug === slug ? '' : m.pageSlug,
+        collectionSlugs: (m.collectionSlugs || []).filter((s) => s !== slug),
+        children: (m.children || []).map((c) => ({
+          ...c,
+          pageSlug: c.pageSlug === slug ? '' : c.pageSlug,
+          collectionSlugs: (c.collectionSlugs || []).filter((s) => s !== slug)
+        }))
+      }));
+      localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+      if (supabaseClient) {
+        await supabaseClient.from('site_pages').delete().eq('slug', slug);
+        await supabaseClient.from('site_menus').upsert({ id: 'main', data: menus });
+      }
+      await syncPageImagesToNews(slug, null, false);
+      renderPagesAdmin();
+      renderMenusAdmin();
+      showToast('Halaman dihapus');
     }
 
     function renderNewsAdmin() {
@@ -901,9 +940,7 @@
     async function loadGalleryAdmin() {
       if (supabaseClient) {
         const { data, error } = await supabaseClient.from('gallery_items').select('*').order('id', { ascending: false });
-        if (!error && Array.isArray(data)) {
-          localStorage.setItem('smpn2_gallery', JSON.stringify(data));
-        }
+        if (!error && Array.isArray(data)) localStorage.setItem('smpn2_gallery', JSON.stringify(data));
       }
       renderGalleryAdmin();
     }
@@ -911,10 +948,7 @@
     function renderGalleryAdmin() {
       const items = getGallery();
       const el = document.getElementById('galleryAdminList');
-      if (!items.length) {
-        el.innerHTML = '<p class="text-sm text-slate-500 sm:col-span-2 lg:col-span-3">Belum ada item galeri Drive.</p>';
-        return;
-      }
+      if (!items.length) { el.innerHTML = '<p class="text-sm text-slate-500 sm:col-span-2 lg:col-span-3">Belum ada item galeri Drive.</p>'; return; }
       el.innerHTML = items.map((item) => `
         <div class="bg-white rounded-xl border border-sky-100 overflow-hidden shadow-sm flex flex-col">
           <img src="${escapeHtml(resolveImageUrl(item.thumb_url || item.drive_url || ''))}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-36 object-cover bg-slate-100" />
@@ -962,11 +996,8 @@
         const { error } = await supabaseClient.from('gallery_items').delete().eq('id', id);
         if (error) return showToast(`Gagal hapus galeri: ${error.message}`);
       }
-      const updated = getGallery().filter((g) => String(g.id) !== String(id));
-      localStorage.setItem('smpn2_gallery', JSON.stringify(updated));
-      if (String(document.getElementById('galleryEditId').value) === String(id)) {
-        resetGalleryForm();
-      }
+      localStorage.setItem('smpn2_gallery', JSON.stringify(getGallery().filter((g) => String(g.id) !== String(id))));
+      if (String(document.getElementById('galleryEditId').value) === String(id)) resetGalleryForm();
       renderGalleryAdmin();
       showToast('Item galeri dihapus');
     }
@@ -977,8 +1008,7 @@
       previewingNewsId = item.id;
       const img = document.getElementById('previewNewsImg');
       const url = resolveImageUrl(item.image);
-      if (url) { img.src = url; img.classList.remove('hidden'); }
-      else { img.classList.add('hidden'); img.removeAttribute('src'); }
+      if (url) { img.src = url; img.classList.remove('hidden'); } else { img.classList.add('hidden'); img.removeAttribute('src'); }
       document.getElementById('previewNewsMeta').textContent = `${item.category || 'Berita'} · ${item.date || ''}`;
       document.getElementById('previewNewsTitle').textContent = item.title;
       document.getElementById('previewNewsEmbeds').innerHTML = buildNewsEmbedsHtml(item);
@@ -1025,8 +1055,7 @@
         const { error } = await supabaseClient.from('news').delete().eq('id', id);
         if (error) return showToast(`Gagal hapus berita: ${error.message}`);
       }
-      const updated = getNews().filter((n) => String(n.id) !== String(id));
-      localStorage.setItem('smpn2_news', JSON.stringify(updated));
+      localStorage.setItem('smpn2_news', JSON.stringify(getNews().filter((n) => String(n.id) !== String(id))));
       renderNewsAdmin();
       showToast('Berita dihapus');
     }
@@ -1035,9 +1064,7 @@
       const menus = getMenus();
       const select = document.getElementById('menuParentId');
       const currentVal = select.value;
-      const options = menus
-        .map((m, idx) => ({ m, idx }))
-        .filter(({ idx }) => idx !== excludeMainIndex)
+      const options = menus.map((m, idx) => ({ m, idx })).filter(({ idx }) => idx !== excludeMainIndex)
         .map(({ m }) => `<option value="${escapeHtml(m.id)}">Sub-menu dari: ${escapeHtml(m.label)}</option>`);
       select.innerHTML = '<option value="">-- Jadikan Menu Utama --</option>' + options.join('');
       if (currentVal) select.value = currentVal;
@@ -1046,37 +1073,43 @@
     function renderMenusAdmin() {
       const menus = getMenus();
       renderMenuParentOptions(editingMenuTarget?.childIndex === null ? editingMenuTarget.mainIndex : null);
-      document.getElementById('menuList').innerHTML = menus.map((m, mIdx) => `
-        <div class="bg-white rounded-xl border border-sky-100 p-4 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-bold text-pastelInk">${escapeHtml(m.label)}</span>
-              <span class="text-xs text-slate-500 ml-2">${m.pageSlug ? `Halaman: #halaman/${escapeHtml(m.pageSlug)}` : escapeHtml(m.url || '')}</span>
+      document.getElementById('menuList').innerHTML = menus.map((m, mIdx) => {
+        const mSlugs = getMenuAssignedSlugs(m);
+        return `
+          <div class="bg-white rounded-xl border border-sky-100 p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-pastelInk">${escapeHtml(m.label)}</span>
+                <span class="text-xs text-slate-500 ml-2">${mSlugs.length ? `${mSlugs.length} halaman` : escapeHtml(m.url || '')}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="moveMenu(${mIdx}, -1)" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold hover:bg-slate-200">↑</button>
+                <button type="button" onclick="moveMenu(${mIdx}, 1)" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold hover:bg-slate-200">↓</button>
+                <button type="button" onclick="startEditMenu(${mIdx}, null)" class="px-2.5 py-1 rounded bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100">Edit</button>
+                <button type="button" onclick="deleteMainMenu(${mIdx})" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Hapus</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="moveMenu(${mIdx}, -1)" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold hover:bg-slate-200">↑</button>
-              <button type="button" onclick="moveMenu(${mIdx}, 1)" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold hover:bg-slate-200">↓</button>
-              <button type="button" onclick="startEditMenu(${mIdx}, null)" class="px-2.5 py-1 rounded bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100">Edit</button>
-              <button type="button" onclick="deleteMainMenu(${mIdx})" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Hapus</button>
-            </div>
+            ${(Array.isArray(m.children) && m.children.length) ? `
+              <div class="mt-2 pl-4 border-l-2 border-sky-200 space-y-1.5">
+                ${m.children.map((c, cIdx) => {
+                  const cSlugs = getMenuAssignedSlugs(c);
+                  return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-pastelBg/80 px-3 py-1.5 rounded-lg">
+                      <span>• <strong>${escapeHtml(c.label)}</strong> (${cSlugs.length ? `${cSlugs.length} halaman` : escapeHtml(c.url || '')})</span>
+                      <div class="flex items-center gap-1">
+                        <button type="button" onclick="moveMenu(${mIdx}, -1, ${cIdx})" class="px-1.5 py-0.5 rounded bg-white border border-sky-100 font-bold">↑</button>
+                        <button type="button" onclick="moveMenu(${mIdx}, 1, ${cIdx})" class="px-1.5 py-0.5 rounded bg-white border border-sky-100 font-bold">↓</button>
+                        <button type="button" onclick="startEditMenu(${mIdx}, ${cIdx})" class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">Edit</button>
+                        <button type="button" onclick="deleteChildMenu(${mIdx}, ${cIdx})" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">Hapus</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
           </div>
-          ${(Array.isArray(m.children) && m.children.length) ? `
-            <div class="mt-2 pl-4 border-l-2 border-sky-200 space-y-1.5">
-              ${m.children.map((c, cIdx) => `
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-pastelBg/80 px-3 py-1.5 rounded-lg">
-                  <span>• <strong>${escapeHtml(c.label)}</strong> (${c.pageSlug ? `#halaman/${escapeHtml(c.pageSlug)}` : escapeHtml(c.url || '')})</span>
-                  <div class="flex items-center gap-1">
-                    <button type="button" onclick="moveMenu(${mIdx}, -1, ${cIdx})" class="px-1.5 py-0.5 rounded bg-white border border-sky-100 font-bold">↑</button>
-                    <button type="button" onclick="moveMenu(${mIdx}, 1, ${cIdx})" class="px-1.5 py-0.5 rounded bg-white border border-sky-100 font-bold">↓</button>
-                    <button type="button" onclick="startEditMenu(${mIdx}, ${cIdx})" class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">Edit</button>
-                    <button type="button" onclick="deleteChildMenu(${mIdx}, ${cIdx})" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">Hapus</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `).join('') || '<p class="text-sm text-slate-500">Belum ada menu tersimpan.</p>';
+        `;
+      }).join('') || '<p class="text-sm text-slate-500">Belum ada menu tersimpan.</p>';
     }
 
     function moveMenu(mainIndex, delta, childIndex = null) {
@@ -1096,23 +1129,14 @@
     function startEditMenu(mainIndex, childIndex = null) {
       const menus = getMenus();
       const main = menus[mainIndex];
-      if (!main) return;
-      const target = childIndex === null ? main : main.children?.[childIndex];
+      const target = childIndex === null ? main : main?.children?.[childIndex];
       if (!target) return;
       editingMenuTarget = { mainIndex, childIndex };
       renderMenuParentOptions(childIndex === null ? mainIndex : null);
       document.getElementById('menuLabel').value = target.label || '';
       document.getElementById('menuParentId').value = childIndex === null ? '' : main.id;
-      document.getElementById('menuUrl').value = target.pageSlug ? '' : (target.url || '');
-      const pages = { ...cloneDefaultPages(), ...getPages() };
-      const page = target.pageSlug ? pages[target.pageSlug] : null;
-      document.getElementById('newPageTitle').value = page?.title || '';
-      document.getElementById('newPageImage').value = page?.image || '';
-      document.getElementById('newPageContent').value = page?.content || '';
-      document.getElementById('pagePublishCards').checked = target.pageSlug
-        ? getNews().some((n) => n.source_page_slug === target.pageSlug)
-        : false;
-      document.getElementById('menuSubmitBtn').textContent = 'Update Menu & Halaman';
+      document.getElementById('menuUrl').value = target.url || '';
+      document.getElementById('menuSubmitBtn').textContent = 'Update Menu';
       document.getElementById('menuCancelEditBtn').classList.remove('hidden');
       document.getElementById('menuForm').scrollIntoView({ behavior: 'smooth' });
     }
@@ -1120,8 +1144,7 @@
     function resetMenuForm() {
       editingMenuTarget = null;
       document.getElementById('menuForm').reset();
-      document.getElementById('pagePublishCards').checked = false;
-      document.getElementById('menuSubmitBtn').textContent = 'Simpan Menu & Halaman';
+      document.getElementById('menuSubmitBtn').textContent = 'Simpan Menu';
       document.getElementById('menuCancelEditBtn').classList.add('hidden');
       renderMenuParentOptions(null);
     }
@@ -1168,22 +1191,12 @@
       if (!supabaseClient) throw new Error('Supabase Auth belum dikonfigurasi.');
       const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
       const token = sessionData?.session?.access_token;
-      if (sessionError || !token) {
-        throw new Error('Sesi login tidak ditemukan. Silakan Keluar lalu login ulang.');
-      }
-
-      const { data, error } = await supabaseClient.functions.invoke('manage-writers', {
-        body,
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
+      if (sessionError || !token) throw new Error('Sesi login tidak ditemukan. Silakan Keluar lalu login ulang.');
+      const { data, error } = await supabaseClient.functions.invoke('manage-writers', { body, headers: { Authorization: `Bearer ${token}` } });
       if (error) {
         let detail = error.message;
         if (error.context && typeof error.context.json === 'function') {
-          try {
-            const errJson = await error.context.json();
-            detail = errJson?.error || detail;
-          } catch (_) {}
+          try { const errJson = await error.context.json(); detail = errJson?.error || detail; } catch (_) {}
         }
         throw new Error(detail);
       }
@@ -1193,33 +1206,18 @@
 
     async function renderAccountsSupabase() {
       const container = document.getElementById('accountsList');
-      if (!supabaseClient) {
-        container.innerHTML = '<p class="text-sm text-slate-500">Supabase Auth belum aktif.</p>';
-        return;
-      }
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('id, name, email, role')
-        .order('created_at', { ascending: true });
-      if (error) {
-        container.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(error.message)}</p>`;
-        return;
-      }
+      if (!supabaseClient) { container.innerHTML = '<p class="text-sm text-slate-500">Supabase Auth belum aktif.</p>'; return; }
+      const { data, error } = await supabaseClient.from('profiles').select('id, name, email, role').order('created_at', { ascending: true });
+      if (error) { container.innerHTML = `<p class="text-sm text-rose-600">${escapeHtml(error.message)}</p>`; return; }
       accountsCache = Array.isArray(data) ? data : [];
       container.innerHTML = accountsCache.map((u) => {
         const roleLower = String(u.role || '').toLowerCase();
         return `
           <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 border-b border-sky-50 last:border-0 text-sm">
-            <div>
-              <span class="font-bold">${escapeHtml(u.name || u.email)}</span> ·
-              <span class="text-slate-500">${escapeHtml(u.email)}</span>
-              <span class="ml-2 text-xs px-2 py-0.5 rounded bg-pastelSky">${escapeHtml(u.role)}</span>
-            </div>
+            <div><span class="font-bold">${escapeHtml(u.name || u.email)}</span> · <span class="text-slate-500">${escapeHtml(u.email)}</span><span class="ml-2 text-xs px-2 py-0.5 rounded bg-pastelSky">${escapeHtml(u.role)}</span></div>
             <div class="flex items-center gap-3">
               <button type="button" onclick="openEditAccountModal('${escapeHtml(u.id)}')" class="text-xs font-bold text-amber-700 hover:underline">Edit</button>
-              ${roleLower !== 'admin'
-                ? `<button type="button" onclick="deleteSupabaseUser('${escapeHtml(u.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>`
-                : ''}
+              ${roleLower !== 'admin' ? `<button type="button" onclick="deleteSupabaseUser('${escapeHtml(u.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>` : ''}
             </div>
           </div>
         `;
@@ -1250,10 +1248,8 @@
       const email = document.getElementById('editAccEmail').value.trim();
       const role = document.getElementById('editAccRole').value;
       const password = document.getElementById('editAccPassword').value;
-
       const payload = { action: 'update', userId, name, email, role };
       if (password) payload.password = password;
-
       try {
         await invokeManageWriters(payload);
         closeEditAccountModal();
@@ -1264,9 +1260,7 @@
           switchTab('accounts');
         }
         showToast(password ? 'Akun & password diperbarui' : 'Profil/email akun diperbarui');
-      } catch (err) {
-        showToast(err.message || 'Gagal memperbarui akun');
-      }
+      } catch (err) { showToast(err.message || 'Gagal memperbarui akun'); }
     });
 
     async function deleteSupabaseUser(userId) {
@@ -1274,9 +1268,7 @@
         await invokeManageWriters({ action: 'delete', userId });
         showToast('Akun penulis dihapus di Supabase');
         await renderAccountsSupabase();
-      } catch (err) {
-        showToast(err.message || 'Gagal menghapus penulis');
-      }
+      } catch (err) { showToast(err.message || 'Gagal menghapus penulis'); }
     }
 
     async function openDashboard() {
@@ -1287,6 +1279,8 @@
       await loadGalleryAdmin();
       await ensureMenusSeeded();
       renderMenusAdmin();
+      renderPageMenuTargets();
+      renderPagesAdmin();
       loadProfileForm();
       await renderAccountsSupabase();
       initIcons();
@@ -1300,7 +1294,6 @@
         await hydrateLoginBrandingFromSupabase();
         return;
       }
-
       const profile = await loadSessionProfile(session.user);
       if (!profile) {
         currentSession = null;
@@ -1318,31 +1311,31 @@
       e.target.value = '';
       if (!files.length) return;
       const size = document.getElementById('inlineImgSize').value || 'sedang';
-      const textarea = document.getElementById('newsContent');
       const snippets = [];
       for (const file of files) {
         const url = await uploadAssetToBucket(file, 'news-inline');
         if (url) snippets.push(`[gambar:${size}]${url}[/gambar]`);
       }
-      if (!snippets.length) return;
-      insertTextAtCursor(textarea, `\n${snippets.join('\n')}\n`);
-      showToast(`${snippets.length} gambar diunggah & disisipkan ke isi berita`);
+      if (snippets.length) {
+        insertTextAtCursor(document.getElementById('newsContent'), `\n${snippets.join('\n')}\n`);
+        showToast(`${snippets.length} gambar diunggah ke berita`);
+      }
     });
 
-    document.getElementById('pageInlineImgFile').addEventListener('change', async (e) => {
+    document.getElementById('pageHubImgFile').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
       if (!files.length) return;
-      const size = document.getElementById('pageInlineImgSize').value || 'sedang';
-      const textarea = document.getElementById('newPageContent');
+      const size = document.getElementById('pageHubImgSize').value || 'sedang';
       const snippets = [];
       for (const file of files) {
         const url = await uploadAssetToBucket(file, 'pages-inline');
         if (url) snippets.push(`[gambar:${size}]${url}[/gambar]`);
       }
-      if (!snippets.length) return;
-      insertTextAtCursor(textarea, `\n${snippets.join('\n')}\n`);
-      showToast(`${snippets.length} gambar diunggah ke halaman`);
+      if (snippets.length) {
+        insertTextAtCursor(document.getElementById('pageContentInput'), `\n${snippets.join('\n')}\n`);
+        showToast(`${snippets.length} gambar diunggah ke halaman`);
+      }
     });
 
     document.getElementById('profLogoFile').addEventListener('change', async (e) => {
@@ -1362,9 +1355,10 @@
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!supabaseClient) return showToast('Supabase Auth belum dikonfigurasi.');
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value;
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: document.getElementById('loginEmail').value.trim(),
+        password: document.getElementById('loginPassword').value
+      });
       if (error) return showToast(error.message);
       await syncAuthState(data.session);
     });
@@ -1378,46 +1372,71 @@
 
     document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
+    document.getElementById('pageForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editSlug = document.getElementById('pageEditSlug').value.trim();
+      const title = document.getElementById('pageTitleInput').value.trim();
+      const slug = slugify(document.getElementById('pageSlugInput').value || editSlug || title);
+      if (!slug) return showToast('Judul atau slug halaman wajib diisi.');
+      const image = resolveImageUrl(document.getElementById('pageBannerInput').value.trim());
+      const content = document.getElementById('pageContentInput').value.trim();
+      const publishCards = document.getElementById('pageHubPublishCards').checked;
+      const selectedMenuIds = new Set(Array.from(document.querySelectorAll('.page-menu-cb:checked')).map((cb) => cb.value));
+
+      const pages = getPages();
+      if (editSlug && editSlug !== slug) delete pages[editSlug];
+      pages[slug] = { title, image, content };
+      localStorage.setItem('smpn2_pages', JSON.stringify(pages));
+
+      const updateItemSlugs = (item) => {
+        const list = new Set(getMenuAssignedSlugs(item));
+        if (editSlug && editSlug !== slug) list.delete(editSlug);
+        if (selectedMenuIds.has(item.id)) list.add(slug);
+        else list.delete(slug);
+        const arr = [...list];
+        return {
+          ...item,
+          collectionSlugs: arr,
+          pageSlug: arr.length === 1 ? arr[0] : (arr.length > 1 ? '' : (item.pageSlug === slug ? '' : item.pageSlug)),
+          url: arr.length ? `#halaman/${arr[0]}` : (item.url?.startsWith('#halaman/') ? '#beranda' : item.url)
+        };
+      };
+
+      const menus = getMenus().map((m) => ({
+        ...updateItemSlugs(m),
+        children: (m.children || []).map(updateItemSlugs)
+      }));
+      localStorage.setItem('smpn2_menus', JSON.stringify(menus));
+
+      await syncMenusAndPagesToSupabase(menus, pages);
+      if (editSlug && editSlug !== slug) await syncPageImagesToNews(editSlug, null, false);
+      await syncPageImagesToNews(slug, pages[slug], publishCards);
+
+      resetPageForm();
+      renderPagesAdmin();
+      renderMenusAdmin();
+      showToast('Halaman & tautan menu disimpan');
+    });
+
     document.getElementById('galleryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('galleryEditId').value.trim();
       const baseTitle = document.getElementById('galleryTitle').value.trim();
       const album = document.getElementById('galleryAlbum').value.trim() || 'Umum';
       const mediaType = document.getElementById('galleryType').value === 'video' ? 'video' : 'image';
-      const lines = document.getElementById('galleryDriveLinks').value
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
+      const lines = document.getElementById('galleryDriveLinks').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
       if (editId) {
         const existing = getGallery().find((g) => String(g.id) === String(editId));
         const driveUrl = lines[0] || existing?.drive_url || '';
         const driveId = extractDriveId(driveUrl) || existing?.drive_id || '';
-        if (!driveId) {
-          return showToast('Link Google Drive tidak valid.');
-        }
-
-        const updatedPayload = {
-          title: baseTitle || existing?.title || `Dokumentasi ${album}`,
-          album,
-          media_type: mediaType,
-          drive_url: driveUrl,
-          drive_id: driveId,
-          thumb_url: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`
-        };
-
+        if (!driveId) return showToast('Link Google Drive tidak valid.');
+        const updatedPayload = { title: baseTitle || existing?.title || `Dokumentasi ${album}`, album, media_type: mediaType, drive_url: driveUrl, drive_id: driveId, thumb_url: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200` };
         if (supabaseClient) {
-          const { error } = await supabaseClient
-            .from('gallery_items')
-            .update(updatedPayload)
-            .eq('id', editId);
+          const { error } = await supabaseClient.from('gallery_items').update(updatedPayload).eq('id', editId);
           if (error) return showToast(`Gagal update galeri: ${error.message}`);
         }
-
-        const updatedList = getGallery().map((g) =>
-          String(g.id) === String(editId) ? { ...g, ...updatedPayload } : g
-        );
-        localStorage.setItem('smpn2_gallery', JSON.stringify(updatedList));
+        localStorage.setItem('smpn2_gallery', JSON.stringify(getGallery().map((g) => String(g.id) === String(editId) ? { ...g, ...updatedPayload } : g)));
         resetGalleryForm();
         renderGalleryAdmin();
         showToast('Perubahan galeri disimpan');
@@ -1427,30 +1446,16 @@
       const rows = lines.map((driveUrl, idx) => {
         const driveId = extractDriveId(driveUrl);
         if (!driveId) return null;
-        return {
-          title: baseTitle ? (lines.length > 1 ? `${baseTitle} (${idx + 1})` : baseTitle) : `Dokumentasi ${album} ${idx + 1}`,
-          album,
-          media_type: mediaType,
-          drive_url: driveUrl,
-          drive_id: driveId,
-          thumb_url: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`
-        };
+        return { title: baseTitle ? (lines.length > 1 ? `${baseTitle} (${idx + 1})` : baseTitle) : `Dokumentasi ${album} ${idx + 1}`, album, media_type: mediaType, drive_url: driveUrl, drive_id: driveId, thumb_url: `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200` };
       }).filter(Boolean);
-
-      if (!rows.length) {
-        return showToast('Tidak ada link Google Drive yang valid.');
-      }
-
+      if (!rows.length) return showToast('Tidak ada link Google Drive yang valid.');
       if (supabaseClient) {
         const { data, error } = await supabaseClient.from('gallery_items').insert(rows).select();
         if (error) return showToast(`Gagal simpan galeri: ${error.message}`);
-        const merged = [...(data || []), ...getGallery()];
-        localStorage.setItem('smpn2_gallery', JSON.stringify(merged));
+        localStorage.setItem('smpn2_gallery', JSON.stringify([...(data || []), ...getGallery()]));
       } else {
-        const fallbackRows = rows.map((r, i) => ({ ...r, id: Date.now() + i }));
-        localStorage.setItem('smpn2_gallery', JSON.stringify([...fallbackRows, ...getGallery()]));
+        localStorage.setItem('smpn2_gallery', JSON.stringify([...rows.map((r, i) => ({ ...r, id: Date.now() + i })), ...getGallery()]));
       }
-
       resetGalleryForm();
       renderGalleryAdmin();
       showToast(`${rows.length} item galeri disimpan`);
@@ -1465,36 +1470,19 @@
       const youtube_url = document.getElementById('newsYoutube').value.trim();
       const embed_url = document.getElementById('newsEmbed').value.trim();
       const content = document.getElementById('newsContent').value.trim();
-
       const currentList = getNews();
       if (editId) {
         if (supabaseClient) {
-          const { error } = await supabaseClient
-            .from('news')
-            .update({ title, category, image, youtube_url, embed_url, content })
-            .eq('id', editId);
+          const { error } = await supabaseClient.from('news').update({ title, category, image, youtube_url, embed_url, content }).eq('id', editId);
           if (error) return showToast(`Gagal update berita: ${error.message}`);
         }
-        const updatedList = currentList.map((n) => String(n.id) === String(editId)
-          ? { ...n, title, category, image, youtube_url, embed_url, content }
-          : n);
-        localStorage.setItem('smpn2_news', JSON.stringify(updatedList));
+        localStorage.setItem('smpn2_news', JSON.stringify(currentList.map((n) => String(n.id) === String(editId) ? { ...n, title, category, image, youtube_url, embed_url, content } : n)));
         resetNewsForm();
         renderNewsAdmin();
         showToast('Perubahan berita disimpan');
         return;
       }
-
-      const item = {
-        id: Date.now(),
-        title,
-        category,
-        image,
-        youtube_url,
-        embed_url,
-        content,
-        date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
-      };
+      const item = { id: Date.now(), title, category, image, youtube_url, embed_url, content, date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) };
       if (supabaseClient) {
         const { error } = await supabaseClient.from('news').insert([item]);
         if (error) return showToast(`Gagal publikasi berita: ${error.message}`);
@@ -1509,17 +1497,9 @@
       e.preventDefault();
       const label = document.getElementById('menuLabel').value.trim();
       const parentId = document.getElementById('menuParentId').value;
-      const customUrl = document.getElementById('menuUrl').value.trim();
-      const pageTitle = document.getElementById('newPageTitle').value.trim();
-      const pageImage = resolveImageUrl(document.getElementById('newPageImage').value.trim());
-      const pageContent = document.getElementById('newPageContent').value.trim();
-      const publishCards = document.getElementById('pagePublishCards').checked;
-
+      const customUrl = document.getElementById('menuUrl').value.trim() || '#beranda';
       const menus = getMenus();
-      const pages = getPages();
-
-      let existingItem = null;
-      let existingChildren = [];
+      let existingItem = null, existingChildren = [];
       if (editingMenuTarget) {
         const { mainIndex, childIndex } = editingMenuTarget;
         const main = menus[mainIndex];
@@ -1532,32 +1512,21 @@
           main.children.splice(childIndex, 1);
         }
       }
-
-      let pageSlug = '';
-      let url = customUrl || '#beranda';
-      if (pageTitle || pageContent || pageImage) {
-        pageSlug = existingItem?.pageSlug || slugify(pageTitle || label);
-        url = `#halaman/${pageSlug}`;
-        pages[pageSlug] = { title: pageTitle || label, image: pageImage, content: pageContent };
-        localStorage.setItem('smpn2_pages', JSON.stringify(pages));
-      }
-
       const id = existingItem?.id || `m-${Date.now()}`;
+      const collectionSlugs = Array.isArray(existingItem?.collectionSlugs) ? existingItem.collectionSlugs : [];
+      const pageSlug = existingItem?.pageSlug || '';
       if (parentId) {
         const parent = menus.find((m) => m.id === parentId);
-        if (parent) { parent.children = parent.children || []; parent.children.push({ id, label, url, pageSlug }); }
+        if (parent) { parent.children = parent.children || []; parent.children.push({ id, label, url: customUrl, pageSlug, collectionSlugs }); }
       } else {
-        menus.push({ id, label, url, pageSlug, children: existingChildren });
+        menus.push({ id, label, url: customUrl, pageSlug, collectionSlugs, children: existingChildren });
       }
-
       localStorage.setItem('smpn2_menus', JSON.stringify(menus));
-      await syncMenusAndPagesToSupabase(menus, pages);
-      if (pageSlug) {
-        await syncPageImagesToNews(pageSlug, pages[pageSlug], publishCards);
-      }
+      await syncMenusAndPagesToSupabase(menus, getPages());
       resetMenuForm();
       renderMenusAdmin();
-      showToast('Struktur menu & halaman disimpan');
+      renderPageMenuTargets();
+      showToast('Menu disimpan');
     });
 
     document.getElementById('profileForm').addEventListener('submit', async (e) => {
@@ -1591,8 +1560,7 @@
     document.getElementById('changePassForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!supabaseClient) return showToast('Supabase Auth belum dikonfigurasi.');
-      const newPassword = document.getElementById('newPassInput').value;
-      const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+      const { error } = await supabaseClient.auth.updateUser({ password: document.getElementById('newPassInput').value });
       if (error) return showToast(error.message);
       e.target.reset();
       showToast('Password berhasil diperbarui');
@@ -1600,34 +1568,28 @@
 
     document.getElementById('addWriterForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('writerName').value.trim();
-      const email = document.getElementById('writerEmail').value.trim();
-      const password = document.getElementById('writerPass').value;
       try {
-        await invokeManageWriters({ action: 'create', name, email, password });
+        await invokeManageWriters({
+          action: 'create',
+          name: document.getElementById('writerName').value.trim(),
+          email: document.getElementById('writerEmail').value.trim(),
+          password: document.getElementById('writerPass').value
+        });
         e.target.reset();
         await renderAccountsSupabase();
         showToast('Akun penulis dibuat di Supabase Auth');
-      } catch (err) {
-        showToast(err.message || 'Gagal menambah penulis');
-      }
+      } catch (err) { showToast(err.message || 'Gagal menambah penulis'); }
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
       initIcons();
-      if (!supabaseClient) {
-        document.getElementById('modeHint').textContent = 'Supabase Auth wajib dikonfigurasi';
-        return;
-      }
+      if (!supabaseClient) { document.getElementById('modeHint').textContent = 'Supabase Auth wajib dikonfigurasi'; return; }
       document.getElementById('modeHint').textContent = 'Mode Supabase Auth aktif';
       isBootingAuth = true;
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         await syncAuthState(session);
-      } finally {
-        isBootingAuth = false;
-      }
-
+      } finally { isBootingAuth = false; }
       supabaseClient.auth.onAuthStateChange(async (event, session) => {
         if (isBootingAuth) return;
         if (event === 'SIGNED_OUT' || !session) {
