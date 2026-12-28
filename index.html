@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://drive.google.com https://docs.google.com https://www.canva.com https://canva.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>SMP Negeri 2 Mandiraja — Belajar, Berkarya, Berprestasi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -87,13 +90,13 @@
         </button>
       </div>
 
-      <!-- Grid Koleksi Halaman (saat menu/sub-menu punya > 1 halaman) -->
-      <div id="collectionGridWrap" class="hidden space-y-6">
+      <!-- Grid Koleksi Halaman -->
+      <div id="collectionGridWrap" class="hidden space-y-7">
         <div>
           <div id="collectionBreadcrumb" class="text-xs uppercase tracking-widest text-pastelBlue font-bold mb-1"></div>
           <h1 id="collectionTitle" class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk"></h1>
         </div>
-        <div id="collectionGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="collectionGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
       </div>
 
       <!-- Detail 1 Halaman -->
@@ -167,8 +170,17 @@
 
     <section id="berita" class="py-20 bg-pastelBg">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-10"><div class="text-xs font-extrabold tracking-widest text-pastelBlue uppercase mb-1">03 · Papan Informasi</div><h2 class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk">Berita & Agenda Terbaru</h2></div>
-        <div id="newsGrid" class="grid md:grid-cols-3 gap-6"></div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="text-xs font-extrabold tracking-widest text-pastelBlue uppercase mb-1">03 · Papan Informasi</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-pastelInk">Berita & Agenda Terbaru</h2>
+          </div>
+          <button id="toggleAllNewsBtn" type="button" onclick="toggleShowAllNews()" class="hidden self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-sky-200 text-xs sm:text-sm font-bold text-pastelBlue hover:bg-pastelSky/50 transition">
+            <span>Lihat Semua Berita</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="newsGrid" class="grid md:grid-cols-3 gap-6 sm:gap-7"></div>
       </div>
     </section>
 
@@ -199,7 +211,7 @@
             <select id="galleryAlbumFilter" class="px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-sky-200 text-pastelInk"><option value="all">Semua Album</option></select>
           </div>
         </div>
-        <div id="galleryGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="galleryGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
       </div>
     </section>
   </main>
@@ -254,7 +266,7 @@
           <h3 id="galleryModalTitle" class="font-serif text-2xl font-bold text-pastelInk"></h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a id="galleryModalDriveLink" href="#" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-pastelSky text-pastelInk text-sm font-bold hover:bg-sky-200">Buka di Drive</a>
+          <a id="galleryModalDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-pastelSky text-pastelInk text-sm font-bold hover:bg-sky-200">Buka di Drive</a>
           <button type="button" onclick="closeGalleryModal()" class="px-5 py-2.5 rounded-xl bg-pastelBlue text-white text-sm font-semibold hover:bg-sky-700">Tutup</button>
         </div>
       </div>
@@ -267,6 +279,8 @@
     const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     const FALLBACK_LOGO = 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=160&q=80';
     const FALLBACK_BANNER = 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=80';
+    const HOME_NEWS_LIMIT = 6;
+    const ALLOWED_EMBED_HOSTS = ['youtube-nocookie.com', 'www.youtube-nocookie.com', 'youtube.com', 'www.youtube.com', 'drive.google.com', 'docs.google.com', 'canva.com', 'www.canva.com'];
 
     const DEFAULT_PROFILE = { name: 'SMP Negeri 2 Mandiraja', tagline: 'Banjarnegara', address: 'Jl. Raya Mandiraja, Kecamatan Mandiraja, Kabupaten Banjarnegara, Jawa Tengah.', phone: '(0286) 331-234', email: 'info@smpn2mandiraja.sch.id', principal: 'Kepala SMP Negeri 2 Mandiraja', youtubeUrl: '', instagramUrl: '', facebookUrl: '', tiktokUrl: '', visi: 'Mewujudkan peserta didik yang berkarakter, berakhlak mulia, cerdas, dan berwawasan lingkungan di Mandiraja.', logoUrl: FALLBACK_LOGO, bannerUrl: FALLBACK_BANNER };
     const DEFAULT_MENUS = [
@@ -285,10 +299,27 @@
     };
     const DEFAULT_NEWS = [{ id: 1, title: 'Peringatan Hari Guru & Apresiasi Pendidik Mandiraja', category: 'Kegiatan', date: '25 Nov 2026', image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80', youtube_url: '', embed_url: '', content: 'Keluarga besar SMP Negeri 2 Mandiraja menggelar upacara dan pentas seni sebagai wujud terima kasih kepada para guru.' }];
 
-    let galleryTypeFilter = 'all', galleryAlbumFilter = 'all', cachedGalleryItems = [], activeCollectionContext = null;
+    let galleryTypeFilter = 'all', galleryAlbumFilter = 'all', cachedGalleryItems = [], cachedNewsItems = [], showAllNews = false, activeCollectionContext = null;
+
+    function safeParseJson(raw, fallback) {
+      if (!raw) return fallback;
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
     function escapeHtml(value) { return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function isSafeHttpUrl(url) { if (!url) return false; try { const p = new URL(url.trim()); return p.protocol === 'https:' || p.protocol === 'http:'; } catch { return false; } }
+    function isAllowedEmbedUrl(url) {
+      if (!isSafeHttpUrl(url)) return false;
+      try {
+        const host = new URL(url.trim()).hostname.toLowerCase();
+        return ALLOWED_EMBED_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+      } catch { return false; }
+    }
 
     function linkifyEscapedText(text = '') {
       const escaped = escapeHtml(text);
@@ -352,7 +383,7 @@
       const trimmed = String(url).trim();
       const driveId = extractDriveId(trimmed);
       if (driveId && trimmed.includes('drive.google.com')) return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
-      return trimmed;
+      return isSafeHttpUrl(trimmed) ? trimmed : fallback;
     }
 
     function extractYouTubeId(url) { if (!url) return ''; const m = url.trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/); return m ? m[1] : ''; }
@@ -363,12 +394,17 @@
       const iframeMatch = trimmed.match(/src=["']([^"']+)["']/i);
       const url = iframeMatch ? iframeMatch[1] : trimmed;
       if (!isSafeHttpUrl(url)) return '';
-      if (url.includes('canva.com/design/')) return `${url.split('?')[0].replace(/\/(edit|view)(\/.*)?$/, '')}/view?embed`;
-      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
-      const docsMatch = url.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/);
-      if (docsMatch) return `https://docs.google.com/${docsMatch[1]}/d/${docsMatch[2]}/preview`;
-      return url;
+      let candidate = url;
+      if (url.includes('canva.com/design/')) candidate = `${url.split('?')[0].replace(/\/(edit|view)(\/.*)?$/, '')}/view?embed`;
+      else {
+        const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (driveMatch) candidate = `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+        else {
+          const docsMatch = url.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/);
+          if (docsMatch) candidate = `https://docs.google.com/${docsMatch[1]}/d/${docsMatch[2]}/preview`;
+        }
+      }
+      return isAllowedEmbedUrl(candidate) ? candidate : '';
     }
 
     function buildNewsEmbedsHtml(item) {
@@ -378,7 +414,7 @@
       const embedUrl = toEmbedUrl(item.embed_url || item.embedUrl || '');
       if (embedUrl) {
         const isCanva = embedUrl.includes('canva.com');
-        parts.push(`<div class="space-y-2"><div class="rounded-2xl overflow-hidden border border-sky-100 bg-slate-50 ${isCanva ? 'aspect-video' : 'h-96'}"><iframe src="${escapeHtml(embedUrl)}" class="w-full h-full" allowfullscreen loading="lazy"></iframe></div><a href="${escapeHtml(embedUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-bold text-pastelBlue hover:underline">Buka dokumen/desain di tab baru <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a></div>`);
+        parts.push(`<div class="space-y-2"><div class="rounded-2xl overflow-hidden border border-sky-100 bg-slate-50 ${isCanva ? 'aspect-video' : 'h-96'}"><iframe src="${escapeHtml(embedUrl)}" class="w-full h-full" allowfullscreen loading="lazy"></iframe></div><a href="${escapeHtml(embedUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-pastelBlue hover:underline">Buka dokumen/desain di tab baru <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a></div>`);
       }
       return parts.join('');
     }
@@ -396,12 +432,14 @@
     function initIcons() { if (typeof lucide !== 'undefined') lucide.createIcons(); }
 
     function getState() {
+      const parsedMenus = safeParseJson(localStorage.getItem('smpn2_menus'), null);
+      const parsedNews = safeParseJson(localStorage.getItem('smpn2_news'), null);
       return {
-        profile: { ...DEFAULT_PROFILE, ...JSON.parse(localStorage.getItem('smpn2_profile') || '{}') },
-        menus: JSON.parse(localStorage.getItem('smpn2_menus') || 'null') || DEFAULT_MENUS,
-        pages: { ...DEFAULT_PAGES, ...JSON.parse(localStorage.getItem('smpn2_pages') || '{}') },
-        news: JSON.parse(localStorage.getItem('smpn2_news') || 'null') || DEFAULT_NEWS,
-        gallery: JSON.parse(localStorage.getItem('smpn2_gallery') || '[]')
+        profile: { ...DEFAULT_PROFILE, ...safeParseJson(localStorage.getItem('smpn2_profile'), {}) },
+        menus: Array.isArray(parsedMenus) && parsedMenus.length ? parsedMenus : DEFAULT_MENUS,
+        pages: { ...DEFAULT_PAGES, ...safeParseJson(localStorage.getItem('smpn2_pages'), {}) },
+        news: Array.isArray(parsedNews) && parsedNews.length ? parsedNews : DEFAULT_NEWS,
+        gallery: safeParseJson(localStorage.getItem('smpn2_gallery'), [])
       };
     }
 
@@ -426,7 +464,7 @@
         { label: 'Facebook', url: profile.facebookUrl }, { label: 'TikTok', url: profile.tiktokUrl }
       ].filter((s) => isSafeHttpUrl(s.url));
       document.getElementById('footerSocials').innerHTML = socialLinks.length
-        ? socialLinks.map((s) => `<a href="${escapeHtml(s.url.trim())}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-sky-200 text-xs font-bold text-pastelBlue hover:bg-pastelSky/50">${escapeHtml(s.label)}</a>`).join('')
+        ? socialLinks.map((s) => `<a href="${escapeHtml(s.url.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-sky-200 text-xs font-bold text-pastelBlue hover:bg-pastelSky/50">${escapeHtml(s.label)}</a>`).join('')
         : '<span class="text-xs text-slate-500">Belum diatur di panel admin.</span>';
       const logoEl = document.getElementById('schoolLogo'), bannerEl = document.getElementById('heroBannerImg');
       attachImageFallback(logoEl, FALLBACK_LOGO); attachImageFallback(bannerEl, FALLBACK_BANNER);
@@ -436,21 +474,9 @@
 
     function handleMenuClick(event, menu) {
       const slugs = getMenuSlugs(menu);
-      if (slugs.length > 1) {
-        event.preventDefault();
-        openCollectionView(menu.label, slugs);
-        return;
-      }
-      if (slugs.length === 1) {
-        event.preventDefault();
-        openPageBySlug(slugs[0], menu.label, null);
-        return;
-      }
-      if (menu.url && menu.url.startsWith('#halaman/')) {
-        event.preventDefault();
-        openPageBySlug(menu.url.replace('#halaman/', ''), menu.label, null);
-        return;
-      }
+      if (slugs.length > 1) { event.preventDefault(); openCollectionView(menu.label, slugs); return; }
+      if (slugs.length === 1) { event.preventDefault(); openPageBySlug(slugs[0], menu.label, null); return; }
+      if (menu.url && menu.url.startsWith('#halaman/')) { event.preventDefault(); openPageBySlug(menu.url.replace('#halaman/', ''), menu.label, null); return; }
       showHome(null);
     }
 
@@ -504,14 +530,15 @@
       grid.innerHTML = '';
       slugs.forEach((slug) => {
         const page = pages[slug] || { title: slug, image: '', content: '' };
-        const imgMatch = String(page.content || '').match(/\[gambar(?::(?:kecil|sedang|penuh))?\]\s*([\s\S]*?)\s*\[\/gambar\]/i);
-        const imgUrl = resolveImageUrl(page.image || (imgMatch ? imgMatch[1].trim() : ''), '');
+        const firstContentMatch = String(page.content || '').match(/\[gambar(?::(?:kecil|sedang|penuh))?\]\s*([\s\S]*?)\s*\[\/gambar\]/i);
+        const rawImg = (firstContentMatch ? firstContentMatch[1].trim() : '') || page.image || '';
+        const imgUrl = resolveImageUrl(rawImg, '');
         const excerpt = summarizeNewsExcerpt(page.content);
         const card = document.createElement('article');
         card.className = 'bg-white rounded-2xl border border-sky-100 overflow-hidden hover:shadow-md transition flex flex-col cursor-pointer';
         card.innerHTML = `
-          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.title || slug)}" loading="lazy" class="w-full aspect-[16/10] object-cover" />` : ''}
-          <div class="p-5 flex-1 flex flex-col">
+          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(page.title || slug)}" loading="lazy" class="w-full aspect-[4/3] object-cover object-top bg-pastelBg/60 border-b border-sky-100" />` : ''}
+          <div class="p-5 sm:p-6 flex-1 flex flex-col">
             <div class="text-[11px] font-bold uppercase text-pastelBlue mb-1.5">${escapeHtml(slug)}</div>
             <h3 class="font-serif text-xl font-bold text-pastelInk mb-2">${escapeHtml(page.title || slug)}</h3>
             <p class="text-sm text-slate-600 line-clamp-3 mb-4 flex-1">${escapeHtml(excerpt)}</p>
@@ -565,17 +592,36 @@
       initIcons();
     }
 
+    function toggleShowAllNews() {
+      showAllNews = !showAllNews;
+      renderNews(cachedNewsItems);
+      initIcons();
+    }
+
     function renderNews(newsList) {
-      const grid = document.getElementById('newsGrid'); grid.innerHTML = '';
-      newsList.forEach((item) => {
+      cachedNewsItems = Array.isArray(newsList) ? newsList : [];
+      const grid = document.getElementById('newsGrid');
+      const toggleBtn = document.getElementById('toggleAllNewsBtn');
+      const hasMore = cachedNewsItems.length > HOME_NEWS_LIMIT;
+      const visibleItems = showAllNews ? cachedNewsItems : cachedNewsItems.slice(0, HOME_NEWS_LIMIT);
+
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('hidden', !hasMore);
+        toggleBtn.innerHTML = showAllNews
+          ? '<span>Tampilkan 6 Terkini</span><i data-lucide="chevron-up" class="w-4 h-4"></i>'
+          : `<span>Lihat Semua Berita (${cachedNewsItems.length})</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+      }
+
+      grid.innerHTML = '';
+      visibleItems.forEach((item) => {
         const imgUrl = resolveImageUrl(item.image, '');
         const hasMedia = Boolean(extractYouTubeId(item.youtube_url || item.youtubeUrl || '') || toEmbedUrl(item.embed_url || item.embedUrl || ''));
         const excerpt = summarizeNewsExcerpt(item.content);
         const card = document.createElement('article');
         card.className = 'bg-white rounded-2xl border border-sky-100 overflow-hidden hover:shadow-md transition flex flex-col';
         card.innerHTML = `
-          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full aspect-[16/10] object-cover" />` : ''}
-          <div class="p-6 flex-1 flex flex-col">
+          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full aspect-[4/3] object-cover object-top bg-pastelBg/60 border-b border-sky-100" />` : ''}
+          <div class="p-5 sm:p-6 flex-1 flex flex-col">
             <div class="text-xs font-bold text-pastelBlue uppercase mb-2">${escapeHtml(item.category || 'Berita')} · ${escapeHtml(item.date || '')}${hasMedia ? ' · Media/Embed' : ''}</div>
             <h3 class="font-serif text-xl font-bold text-pastelInk mb-2">${escapeHtml(item.title)}</h3>
             <p class="text-sm text-slate-600 line-clamp-3 mb-5 flex-1">${escapeHtml(excerpt)}</p>
@@ -635,7 +681,7 @@
         const isVideo = item.media_type === 'video';
         const card = document.createElement('article');
         card.className = 'group bg-white rounded-2xl border border-sky-100 overflow-hidden hover:shadow-md transition cursor-pointer flex flex-col';
-        card.innerHTML = `<div class="relative aspect-video bg-slate-100 overflow-hidden"><img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />${isVideo ? '<span class="absolute inset-0 flex items-center justify-center bg-slate-900/25"><span class="w-12 h-12 rounded-full bg-white/95 text-pastelInk flex items-center justify-center shadow"><i data-lucide="play" class="w-5 h-5 fill-current"></i></span></span>' : ''}</div><div class="p-4 flex-1 flex flex-col justify-between"><div class="text-[11px] font-bold uppercase text-pastelBlue mb-1">${escapeHtml(item.album || 'Umum')} · ${isVideo ? 'Video' : 'Foto'}</div><h3 class="font-bold text-pastelInk text-sm line-clamp-2">${escapeHtml(item.title)}</h3></div>`;
+        card.innerHTML = `<div class="relative aspect-[4/3] bg-slate-100 overflow-hidden"><img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300" />${isVideo ? '<span class="absolute inset-0 flex items-center justify-center bg-slate-900/25"><span class="w-12 h-12 rounded-full bg-white/95 text-pastelInk flex items-center justify-center shadow"><i data-lucide="play" class="w-5 h-5 fill-current"></i></span></span>' : ''}</div><div class="p-4 flex-1 flex flex-col justify-between"><div class="text-[11px] font-bold uppercase text-pastelBlue mb-1">${escapeHtml(item.album || 'Umum')} · ${isVideo ? 'Video' : 'Foto'}</div><h3 class="font-bold text-pastelInk text-sm line-clamp-2">${escapeHtml(item.title)}</h3></div>`;
         attachImageFallback(card.querySelector('img'), FALLBACK_BANNER);
         card.addEventListener('click', () => openGalleryModal(item));
         grid.appendChild(card);
